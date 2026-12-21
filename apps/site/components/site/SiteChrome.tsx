@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/shell/AppShell";
 import { cx } from "@lemmory/ui/ui";
 import { CONTACT_EMAIL } from "@/lib/links";
@@ -17,19 +16,20 @@ const isCurrent = (t: (typeof TABS)[number], path: string) => path === t.href ||
 export function SiteHeader() {
   const path = usePathname();
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur print:hidden">
-      <div className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-3.5">
+    <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur print:hidden">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
         <Link href="/">
           <Logo />
         </Link>
-        <nav className="hidden flex-1 justify-center gap-1 md:flex">
+        <nav className="hidden flex-1 gap-1 md:flex">
           {TABS.map((t) => (
             <Link
               key={t.href}
               href={t.href}
+              aria-current={isCurrent(t, path) ? "page" : undefined}
               className={cx(
-                "px-3 py-1.5 text-[15px] font-semibold underline-offset-[6px] transition-colors",
-                isCurrent(t, path) ? "text-ink underline decoration-lemon-deep decoration-2" : "text-ink/60 hover:text-ink",
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                isCurrent(t, path) ? "bg-ink/[0.06] text-ink" : "text-ink/60 hover:bg-ink/[0.035] hover:text-ink",
               )}
             >
               {t.label}
@@ -37,15 +37,12 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
-          <Link href="/student" className="hidden h-10 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold hover:border-ink/30 sm:inline-flex">
+          <Link href="/student" className="hidden h-8 items-center rounded-md px-3 text-sm font-medium text-ink/70 hover:bg-ink/[0.035] hover:text-ink sm:inline-flex">
             Live demo
           </Link>
           {/* One way in: the login page sends people without an account to sign up. */}
-          <Link
-            href="/login"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-lemon px-4 text-sm font-bold text-ink hover:brightness-105"
-          >
-            Log in <ArrowRight size={16} />
+          <Link href="/login" className="inline-flex h-8 items-center rounded-md bg-ink px-3.5 text-sm font-medium text-white hover:bg-ink/85">
+            Log in
           </Link>
         </div>
       </div>
@@ -54,7 +51,8 @@ export function SiteHeader() {
           <Link
             key={t.href}
             href={t.href}
-            className={cx("shrink-0 px-3 py-1.5 text-sm font-semibold underline-offset-[6px]", isCurrent(t, path) ? "underline decoration-lemon-deep decoration-2" : "text-ink/60")}
+            aria-current={isCurrent(t, path) ? "page" : undefined}
+            className={cx("shrink-0 rounded-md px-3 py-1.5 text-sm font-medium", isCurrent(t, path) ? "bg-ink/[0.06]" : "text-ink/60")}
           >
             {t.label}
           </Link>
@@ -72,21 +70,21 @@ const FOOTER_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line print:hidden">
+    <footer className="border-t border-line bg-white print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink/60">
         <Logo />
         <div className="sm:text-right">
           <p>Spaced-repetition practice for competition math. Not affiliated with the MAA or AoPS.</p>
           <p className="mt-1 flex flex-wrap gap-x-4 sm:justify-end">
             {FOOTER_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="font-semibold text-ink hover:underline">
+              <Link key={l.href} href={l.href} className="font-medium text-ink hover:underline">
                 {l.label}
               </Link>
             ))}
           </p>
           <p className="mt-1">
             Questions? Email{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-ink underline underline-offset-2">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-ink underline underline-offset-2">
               {CONTACT_EMAIL}
             </a>
           </p>

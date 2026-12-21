@@ -48,7 +48,7 @@ const GLANCE = {
 export default function Pricing() {
   return (
     <div>
-      <section className="border-b-2 border-ink bg-lemon">
+      <section className="border-b border-line">
         <Container className="pb-16 pt-14 sm:pt-20">
           <PageIntro title={INTRO.title} sub={INTRO.sub} />
         </Container>
