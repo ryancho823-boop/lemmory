@@ -4,6 +4,7 @@ import { ChevronRight, Plus } from "lucide-react";
 import { TopBar } from "@lemmory/ui/Shell";
 import { Button, Panel } from "@lemmory/ui/ui";
 import { getClasses, requirePlan } from "@/lib/session";
+import { AdminLink } from "./AdminLink";
 import { LogoutButton } from "./LogoutButton";
 
 export default async function Classes() {
@@ -15,7 +16,10 @@ export default async function Classes() {
   return (
     <div className="product min-h-screen bg-canvas">
       <TopBar tag="Teacher" width="max-w-3xl">
-        <LogoutButton />
+        <div className="flex items-center gap-5">
+          <AdminLink />
+          <LogoutButton />
+        </div>
       </TopBar>
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-8">
         <div className="flex items-end justify-between gap-4">

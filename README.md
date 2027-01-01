@@ -75,6 +75,7 @@ The demo only includes 22 of the formulas (`DEMO_IDS` in `apps/site/lib/demo.ts`
 
 - Sign up → pick a plan → create a class → share its code or join link → assign formulas.
 - Pages: Overview (who finished today, what the class is forgetting, who needs attention), Assign formulas, Formula analytics (accuracy, recall vs. application, mix-ups), Students (per-student stats, password reset, remove), Leaderboard (start a new game), Class settings (contest date, time zone, new join code), Plan & billing.
+- **Admin** (`/admin`): every teacher and student, with search. Only the confirmed `lemmory.team@gmail.com` teacher account sees it (`packages/db/src/admin-email.ts`); it's a 404 for everyone else.
 - A teacher can run several classes and switch between them from the sidebar.
 
 ## The student site (`apps/student`)
@@ -110,7 +111,7 @@ See [DEPLOY.md](DEPLOY.md). Each site has a `/health` page (student and teacher)
 ## Not built yet
 
 - Real payments in place of the simulated checkout
-- An admin page for approving school clubs (it's a command for now)
+- Approving school clubs from the admin page (it's a command for now)
 - Academy accounts with several teachers
 - Teacher-made formulas and problems
 - A privacy and COPPA review before onboarding students under 13
