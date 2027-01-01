@@ -5,6 +5,7 @@ import { Panel } from "@lemmory/ui/ui";
 import { getClasses, requirePlan } from "@/lib/session";
 import { createClassAction } from "../../actions";
 import { ClassForm } from "../ClassForm";
+import { AdminLink } from "../AdminLink";
 import { LogoutButton } from "../LogoutButton";
 
 export const metadata = { title: "New class · Lemmory for teachers" };
@@ -15,7 +16,10 @@ export default async function NewClass() {
   return (
     <div className="product min-h-screen bg-canvas">
       <TopBar tag="Teacher" width="max-w-xl">
-        <LogoutButton />
+        <div className="flex items-center gap-5">
+          <AdminLink />
+          <LogoutButton />
+        </div>
       </TopBar>
       <main className="mx-auto max-w-xl px-5 pb-20 pt-8">
         {classes.length > 0 && (

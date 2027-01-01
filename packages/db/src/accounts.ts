@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { and, eq, gt, inArray, isNotNull, lt, lte, ne, notExists, or } from "drizzle-orm";
 import { DAY_MS } from "@lemmory/core/days";
 import { SITE_URL, STUDENT_URL, TEACHER_URL } from "@lemmory/core/urls";
+import { ADMIN_EMAIL } from "./admin-email";
 import { db } from "./client";
 import { escapeHtml, mailHtml, mailStyle, sendMail } from "./mail";
 import { hashPassword, needsRehash, newId, sha256, verifyPassword } from "./password";
@@ -211,6 +212,8 @@ export async function changeEmail(userId: string, role: Role, email: string, pas
   if (user.consent === "parent" || user.consent === "signed") return "Your parent's email has to stay on this account.";
   const current = role === "teacher" ? user.email : user.recoveryEmail;
   if (current && !(await verifyPassword(password, user.passwordHash))) return "That password isn't right.";
+  // Otherwise someone could point their own account at the team's inbox, and one click there would make it the admin.
+  if (role === "teacher" && next === ADMIN_EMAIL && current !== ADMIN_EMAIL) return "That address can't be added to an existing account.";
   if (next === current && user.emailConfirmedAt) return "That's already your email.";
   if (role === "teacher" && (await db.select({ id: users.id }).from(users).where(and(eq(users.email, next), ne(users.id, userId))).get()))
     return "Another account already uses that email.";

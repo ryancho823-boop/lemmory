@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
+import { isAdmin } from "@lemmory/db/admin";
 import { currentUser } from "@lemmory/db/auth";
 import { NotFound, listClasses, loadTeacherClass } from "@lemmory/db/teacher";
 import { getPlan, planState } from "@lemmory/db/billing";
@@ -21,6 +22,13 @@ export const requirePlan = cache(async () => {
   const { state } = planState(await getPlan(user.id));
   if (state === "none" || state === "expired") redirect("/plan");
   if (user.emailOverdue) redirect("/account");
+  return user;
+});
+
+/** The Lemmory team's account. For everyone else the admin page doesn't exist. */
+export const requireAdmin = cache(async () => {
+  const user = await requireTeacher();
+  if (!isAdmin(user)) notFound();
   return user;
 });
 

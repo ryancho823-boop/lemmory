@@ -9,6 +9,7 @@ export function TeacherShell({
   className,
   classes,
   teacher,
+  admin,
   trialDaysLeft,
   children,
 }: {
@@ -16,6 +17,8 @@ export function TeacherShell({
   className: string;
   classes: { id: string; name: string }[];
   teacher: string;
+  /** The Lemmory team's account, which also gets the Admin page. */
+  admin: boolean;
   /** Days left on the free trial, or null once they've paid. */
   trialDaysLeft: number | null;
   children: React.ReactNode;
@@ -50,6 +53,7 @@ export function TeacherShell({
         { href: `${base}/settings`, label: "Class settings" },
         { href: "/plan", label: "Plan & billing" },
         { href: "/account", label: "Account" },
+        ...(admin ? [{ href: "/admin", label: "Admin" }] : []),
       ]}
       footer={
         <>

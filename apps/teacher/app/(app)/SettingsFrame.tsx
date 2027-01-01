@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { TopBar } from "@lemmory/ui/Shell";
 import { cx } from "@lemmory/ui/ui";
+import { isAdmin } from "@lemmory/db/admin";
+import { requireTeacher } from "@/lib/session";
 import { LogoutButton } from "./LogoutButton";
 
 const TABS = [
@@ -9,8 +11,8 @@ const TABS = [
   { href: "/account", label: "Account" },
 ];
 
-/** Plan & billing and Account: one yellow header with a tab for each, so it's clear where you are. */
-export function SettingsFrame({
+/** Plan & billing, Account, and Admin for the Lemmory team: one yellow header with a tab for each, so it's clear where you are. */
+export async function SettingsFrame({
   active,
   title,
   sub,
@@ -24,6 +26,7 @@ export function SettingsFrame({
   back?: string;
   children: React.ReactNode;
 }) {
+  const tabs = isAdmin(await requireTeacher()) ? [...TABS, { href: "/admin", label: "Admin" }] : TABS;
   return (
     <div className="product min-h-screen bg-canvas">
       <TopBar tag="Teacher" width="max-w-4xl">
@@ -39,7 +42,7 @@ export function SettingsFrame({
           <h1 className="text-[32px] font-extrabold leading-tight">{title}</h1>
           {sub && <p className="mt-1 max-w-2xl">{sub}</p>}
           <nav aria-label="Settings" className="-mb-0.5 mt-6 flex gap-1">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <Link
                 key={t.href}
                 href={t.href}
