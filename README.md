@@ -94,6 +94,8 @@ The demo only includes 22 of the formulas (`DEMO_IDS` in `apps/site/lib/demo.ts`
 
 ## Plans (prices in `packages/core/src/plans.ts`, billing in `packages/db/src/billing.ts`)
 
+**Lemmory is free for now.** `FREE_FOR_NOW` in `packages/core/src/plans.ts` turns off trials and payments everywhere and marks the prices "Free for now". Set it to `false` to bring back what's described below.
+
 | Plan | Price | Notes |
 | --- | --- | --- |
 | Free trial | $0 for 14 days | Once per teacher; it can't be restarted |

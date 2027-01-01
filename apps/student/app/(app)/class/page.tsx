@@ -20,7 +20,13 @@ export default async function ClassPage() {
   const classEnded = inClass && !covered;
   // A class covers the student: they never see the individual plan unless they were already paying for it.
   const planPanel =
-    covered && state !== "active" ? (
+    state === "free" && !v.canReview ? (
+      // Only a child whose permission came from their school, outside the school's classes.
+      <Panel className="border-2 border-lemon p-5">
+        <h2 className="text-[17px] font-semibold">Join a class to keep going</h2>
+        <p className="mt-1 text-ink/75">Your school&apos;s permission covers your school&apos;s classes. To study on your own, ask a parent to email support@lemmory.com. Your cards and progress are saved.</p>
+      </Panel>
+    ) : covered && state !== "active" ? (
       <Panel className="border-t-4 border-t-good p-5">
         <h2 className="text-[17px] font-semibold">Covered by your teacher</h2>
         <p className="mt-1 text-ink/75">There&apos;s nothing for you to pay.</p>

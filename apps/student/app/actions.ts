@@ -189,7 +189,8 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
   if (klass) await joinClass(id, klass.id);
   await forgetAge();
   await startSession(id, "student");
-  redirect(klass ? "/" : "/class");
+  // Home sends them to Plan & classes first if nothing covers them yet.
+  redirect("/");
 }
 
 /** A parent agrees from their email and sets up the account. */

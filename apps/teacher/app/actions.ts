@@ -8,7 +8,7 @@ import { setWeeklyReport, unsubscribe } from "@lemmory/db/report";
 import { currentUser, endSession, requester, startSession, trialSource } from "@lemmory/db/auth";
 import { LIMIT_MESSAGE, isLimited, noteAttempt } from "@lemmory/db/limits";
 import { PASSWORD_MIN } from "@lemmory/db/password";
-import { type PlanKind, checkoutTeacher, getPlan, planState, schoolEmailProblem, startTrial } from "@lemmory/db/billing";
+import { type PlanKind, checkoutTeacher, getPlan, isOpen, planState, schoolEmailProblem, startTrial } from "@lemmory/db/billing";
 import {
   type ClassSettings,
   assign,
@@ -37,8 +37,7 @@ async function me() {
 /** The teacher, if their trial or paid plan is running. Classes are locked otherwise. */
 async function active() {
   const id = await me();
-  const { state } = planState(await getPlan(id));
-  if (state !== "trial" && state !== "active") redirect("/plan");
+  if (!isOpen(planState(await getPlan(id)))) redirect("/plan");
   return id;
 }
 
@@ -84,7 +83,8 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
   await noteAttempt("signupNetwork", ip);
   await sendConfirmation(id, "teacher", values.email);
   await startSession(id, "teacher");
-  redirect("/plan");
+  // Home sends them to pick a plan first if they need one.
+  redirect("/");
 }
 
 /** Fix the name students see. */

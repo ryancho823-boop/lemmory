@@ -14,6 +14,18 @@ export default async function PlanPage() {
   const me = await requireTeacher();
   const [plan, classes, students] = await Promise.all([getPlan(me.id), getClasses(), uniqueStudents(me.id)]);
   const { state, endsAt } = planState(plan);
+  const back = classes.length ? "Back to your classes" : "Continue";
+
+  // Free for now: the prices stay up, with nothing to start or pay.
+  if (state === "free")
+    return (
+      <SettingsFrame active="/plan" title="Plan & billing" sub="Lemmory is free for now, for you and your students. There's nothing to pay or set up." back={back}>
+        <h2 className="text-xl font-extrabold">What it will cost later</h2>
+        <p className="mb-5 mt-1 text-ink/75">We&apos;ll tell you before we start charging.</p>
+        <PlanPicker formulaCount={FORMULAS.length} trialDays={TRIAL_DAYS} academy={PRICES.academy} club={PRICES.club} current={null} state={state} students={students} />
+      </SettingsFrame>
+    );
+
   // Teachers from before plans were picked up front have "pilot"; they pick one when they pay.
   const kind = plan?.kind === "academy" || plan?.kind === "club" ? plan.kind : null;
   const name = kind === "club" ? "School math club" : "Academy";
@@ -38,7 +50,7 @@ export default async function PlanPage() {
       active="/plan"
       title={state === "none" ? `Welcome, ${me.name}` : "Plan & billing"}
       sub={state === "none" ? `Pick the plan that fits how you teach. Both start with a free ${TRIAL_DAYS}-day trial.` : undefined}
-      back={state === "trial" || state === "active" ? (classes.length ? "Back to your classes" : "Continue") : undefined}
+      back={state === "trial" || state === "active" ? back : undefined}
     >
       {state !== "none" && (
         <section aria-label="Your plan" className="rounded-lg border-2 border-ink bg-white">

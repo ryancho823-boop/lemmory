@@ -43,6 +43,11 @@ export function PageHeader({ eyebrow, title, sub, info, action }: { eyebrow?: st
   );
 }
 
+/** Marks a price nobody has to pay yet. */
+export function FreeTag({ className }: { className?: string }) {
+  return <span className={cx("inline-flex items-center rounded-md bg-lemon px-2 py-0.5 text-sm font-bold text-ink", className)}>Free for now</span>;
+}
+
 type BtnProps = { href?: string; onClick?: () => void; variant?: "primary" | "lemon" | "ghost" | "outline" | "danger"; size?: "sm" | "md" | "lg"; className?: string; children: React.ReactNode; disabled?: boolean; type?: "button" | "submit" };
 
 export function Button({ href, onClick, variant = "primary", size = "md", className, children, disabled, type = "button" }: BtnProps) {

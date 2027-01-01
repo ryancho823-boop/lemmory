@@ -3,7 +3,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@lemmory/db/auth";
 import { NotFound, listClasses, loadTeacherClass } from "@lemmory/db/teacher";
-import { getPlan, planState } from "@lemmory/db/billing";
+import { getPlan, isOpen, planState } from "@lemmory/db/billing";
 
 /** The signed-in teacher, or a redirect to the login page. */
 export const requireTeacher = cache(async () => {
@@ -15,11 +15,11 @@ export const requireTeacher = cache(async () => {
 /**
  * The signed-in teacher, if their plan lets them use Lemmory right now. New teachers pick a
  * plan to start their free trial; when the trial ends unpaid, everything but the plan page locks.
+ * While Lemmory is free, nobody needs a plan.
  */
 export const requirePlan = cache(async () => {
   const user = await requireTeacher();
-  const { state } = planState(await getPlan(user.id));
-  if (state === "none" || state === "expired") redirect("/plan");
+  if (!isOpen(planState(await getPlan(user.id)))) redirect("/plan");
   if (user.emailOverdue) redirect("/account");
   return user;
 });

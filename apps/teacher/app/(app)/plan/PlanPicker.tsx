@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Check, Lock, X } from "lucide-react";
 import { Field } from "@lemmory/ui/Shell";
-import { Button, Panel, cx } from "@lemmory/ui/ui";
+import { Button, FreeTag, Panel, cx } from "@lemmory/ui/ui";
 import { checkoutAction, startTrialAction } from "../../actions";
 
 type Kind = "academy" | "club";
@@ -15,8 +15,8 @@ interface Props {
   club: { perStudent: number; classCap: number; body: string };
   /** The plan the teacher picked, if any. */
   current: Kind | null;
-  /** none: pick a plan to start the trial. trial / expired: pay to keep going. active: paid. */
-  state: "none" | "trial" | "active" | "expired";
+  /** free: nothing to pay, so just the prices. none: pick a plan to start the trial. trial / expired: pay to keep going. active: paid. */
+  state: "free" | "none" | "trial" | "active" | "expired";
   /** Students across the teacher's classes, for the cost estimate. */
   students: number;
 }
@@ -25,7 +25,7 @@ export function PlanPicker({ formulaCount, trialDays, academy, club, current, st
   const [open, setOpen] = useState<Kind | null>(null);
   const included = [`All ${formulaCount} formulas`, "Class and student analytics", "Class leaderboards", "Your students never pay"];
   const action = (kind: Kind) =>
-    state === "none" ? (
+    state === "free" ? null : state === "none" ? (
       <StartTrial kind={kind} trialDays={trialDays} onPay={() => setOpen(kind)} />
     ) : state === "active" && current === kind ? (
       <Button variant="outline" className="w-full" disabled>
@@ -39,8 +39,8 @@ export function PlanPicker({ formulaCount, trialDays, academy, club, current, st
 
   return (
     <>
-      <div className={cx("grid gap-4 md:grid-cols-2", state === "none" ? "" : "mt-4")}>
-        <Card title="Academy" price={`$${academy.perStudent}`} per="per student / month" body={academy.body} top="border-t-seq-400" active={current === "academy"} action={action("academy")} />
+      <div className={cx("grid gap-4 md:grid-cols-2", state === "none" || state === "free" ? "" : "mt-4")}>
+        <Card title="Academy" price={`$${academy.perStudent}`} per="per student / month" body={academy.body} top="border-t-seq-400" free={state === "free"} active={current === "academy"} action={action("academy")} />
         <Card
           title="School math club"
           price={`$${club.perStudent}`}
@@ -48,6 +48,7 @@ export function PlanPicker({ formulaCount, trialDays, academy, club, current, st
           note={`Never over $${club.classCap} a month per class`}
           body="For free clubs run at a school. We confirm the club with your school."
           top="border-t-good"
+          free={state === "free"}
           active={current === "club"}
           action={action("club")}
         />
@@ -153,6 +154,7 @@ function Card({
   note,
   body,
   top,
+  free,
   active,
   action,
 }: {
@@ -163,6 +165,7 @@ function Card({
   body: string;
   /** The color along the top of the card. */
   top: string;
+  free: boolean;
   active: boolean;
   action: React.ReactNode;
 }) {
@@ -173,11 +176,12 @@ function Card({
         {active && <span className="text-sm font-semibold text-good">Your plan</span>}
       </h3>
       <p className="mt-3">
-        <span className="text-3xl font-extrabold">{price}</span> <span className="text-ink/70">{per}</span>
+        <span className={cx("text-3xl font-extrabold", free && "text-ink/50 line-through")}>{price}</span> <span className="text-ink/70">{per}</span>
       </p>
+      {free && <FreeTag className="mt-2 self-start" />}
       {note && <p className="mt-1 font-semibold">{note}</p>}
       <p className="mt-2 flex-1 text-ink/75">{body}</p>
-      <div className="mt-5">{action}</div>
+      {action && <div className="mt-5">{action}</div>}
     </Panel>
   );
 }
