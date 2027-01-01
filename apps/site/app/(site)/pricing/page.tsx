@@ -60,7 +60,7 @@ export default function Pricing() {
             {TIERS.map((t) => (
               <div key={t.id} className={`flex flex-col rounded-lg border border-t-4 border-line bg-white p-7 ${TIER_ACCENT[t.id].top}`}>
                 <h2 className="text-xl font-semibold">{t.who}</h2>
-                <p className="mt-1 text-ink/70">{t.bestFor}</p>
+                <p className="mt-1 text-ink/70 md:min-h-[3.1em]">{t.bestFor}</p>
                 <p className="mt-6">
                   <span className="text-4xl font-extrabold">{t.price}</span> <span className="text-ink/70">{t.per}</span>
                 </p>

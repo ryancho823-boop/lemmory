@@ -14,19 +14,19 @@ type Role = "student" | "teacher";
 
 const NAV: Record<Role, { href: string; label: string; exact?: boolean }[]> = {
   student: [
-    { href: "/student", label: "Home", exact: true },
-    { href: "/student/deck", label: "My deck" },
-    { href: "/student/practice", label: "Practice" },
-    { href: "/student/bank", label: "Formula bank" },
-    { href: "/student/stats", label: "My stats" },
-    { href: "/student/leaderboard", label: "Leaderboard" },
+    { href: "/demo/student", label: "Home", exact: true },
+    { href: "/demo/student/deck", label: "My deck" },
+    { href: "/demo/student/practice", label: "Practice" },
+    { href: "/demo/student/bank", label: "Formula bank" },
+    { href: "/demo/student/stats", label: "My stats" },
+    { href: "/demo/student/leaderboard", label: "Leaderboard" },
   ],
   teacher: [
-    { href: "/teacher", label: "Overview", exact: true },
-    { href: "/teacher/assign", label: "Assign formulas" },
-    { href: "/teacher/formulas", label: "Formula analytics" },
-    { href: "/teacher/students", label: "Students" },
-    { href: "/teacher/leaderboard", label: "Leaderboard" },
+    { href: "/demo/teacher", label: "Overview", exact: true },
+    { href: "/demo/teacher/assign", label: "Assign formulas" },
+    { href: "/demo/teacher/formulas", label: "Formula analytics" },
+    { href: "/demo/teacher/students", label: "Students" },
+    { href: "/demo/teacher/leaderboard", label: "Leaderboard" },
   ],
 };
 
@@ -62,9 +62,9 @@ export function AppShell({ role, children }: { role: Role; children: React.React
   const atLimit = state.dayOffset >= DEMO_MAX_DAYS;
 
   const isActive = (href: string, exact?: boolean) =>
-    exact ? path === href || (href === "/student" && path === "/student/review") : path === href || path.startsWith(href + "/");
+    exact ? path === href || (href === "/demo/student" && path === "/demo/student/review") : path === href || path.startsWith(href + "/");
 
-  const small = "h-8 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink/75 hover:border-ink/30 hover:text-ink disabled:pointer-events-none disabled:opacity-40";
+  const small = "h-8 whitespace-nowrap rounded-lg border border-line bg-white px-2.5 text-sm font-semibold text-ink/75 hover:border-ink/30 hover:text-ink disabled:pointer-events-none disabled:opacity-40";
 
   // Student | Teacher: both views share one simulated class.
   const switcher = (
@@ -72,7 +72,7 @@ export function AppShell({ role, children }: { role: Role; children: React.React
       {(["student", "teacher"] as const).map((r) => (
         <Link
           key={r}
-          href={`/${r}`}
+          href={`/demo/${r}`}
           aria-current={r === role ? "page" : undefined}
           className={cx("rounded-md py-1.5 text-center capitalize transition-colors", r === role ? "bg-ink text-white" : "text-ink/60 hover:text-ink")}
         >
@@ -84,17 +84,28 @@ export function AppShell({ role, children }: { role: Role; children: React.React
 
   return (
     <Frame
-      home={`/${role}`}
+      home={`/demo/${role}`}
       tag="Demo"
-      above={switcher}
+      above={
+        <div className="flex items-center gap-3">
+          <div className="flex-1">{switcher}</div>
+          {/* On desktop this link sits at the bottom of the sidebar. */}
+          <Link href="/" className="py-1.5 text-sm font-semibold text-ink/60 hover:text-ink lg:hidden">
+            Leave demo
+          </Link>
+        </div>
+      }
       nav={items.map((it) => ({
         href: it.href,
         label: it.label,
         active: isActive(it.href, it.exact),
-        due: it.href === "/student" && ready && !doneToday,
+        due: it.href === "/demo/student" && ready && !doneToday,
       }))}
       below={
         <div className="space-y-3 text-sm">
+          <Link href="/" className="block font-semibold text-ink/60 hover:text-ink">
+            Leave the demo
+          </Link>
           <div>
             <p className="font-semibold">{role === "student" ? YOU.name : "Ms. Chen"}</p>
             <p className="text-ink/55">{role === "student" ? (ready ? `${s}-day streak` : "\u00a0") : "Teacher"}</p>

@@ -50,7 +50,7 @@ export function TryIt() {
             <p className="mt-3 text-xl font-bold tracking-[-0.02em]">{result ? "That's the whole card: recalled, then used." : "Not this time."}</p>
             <p className="mt-1 text-ink/55">{result ? "In the app, FSRS now picks the day it comes back." : "In the app, a missed card comes back until you get it, then sooner the next day."}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <Button href="/student">
+              <Button href="/demo/student">
                 Try the full student demo <ArrowRight size={16} />
               </Button>
               <Button variant="outline" onClick={() => reset("recall")}>

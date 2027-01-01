@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ContactLink } from "@/components/site/Doc";
-import { Container, DemoCTA } from "@/components/site/blocks";
+import { Container, StartCTA } from "@/components/site/blocks";
 import { TOTAL_FORMULAS } from "@/lib/bank";
 
 export const metadata = { title: "About · Lemmory" };
@@ -25,7 +25,7 @@ export default function About() {
         <Container className="py-16 sm:py-20 lg:py-24">
           <h1 className="max-w-4xl text-[38px] leading-[1.04] font-bold tracking-[-0.04em] text-balance sm:text-[56px]">
             <span className="block font-bold">Formulas learned in the fall</span>
-            <span className="block text-ink/40">were gone by contest day.</span>
+            <span className="block">were gone by contest day.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/70">That problem is why Lemmory exists.</p>
         </Container>
@@ -78,7 +78,7 @@ export default function About() {
         </p>
       </Container>
 
-      <DemoCTA />
+      <StartCTA />
     </div>
   );
 }

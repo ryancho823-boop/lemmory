@@ -59,30 +59,10 @@
 /* Shared components live outside this app, so tell Tailwind to scan them too. */
 @source "../../../packages/ui/src";
 
-/* Scroll reveal (see components/site/ScrollReveal.tsx). Hidden only once JS is running. */
-[data-reveal] {
-  transition:
-    opacity 0.25s ease-out,
-    transform 0.25s ease-out;
-  transition-delay: var(--d, 0ms);
-}
-.reveal-on [data-reveal]:not(.is-revealed) {
-  opacity: 0;
-  transform: translateY(10px);
-}
-.reveal-on [data-reveal="scale"]:not(.is-revealed) {
-  transform: translateY(20px) scale(0.97);
-}
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal],
   .rise,
   .route-leg,
   .route-stop {
-    transition: none;
     animation: none;
-  }
-  .reveal-on [data-reveal]:not(.is-revealed) {
-    opacity: 1;
-    transform: none;
   }
 }

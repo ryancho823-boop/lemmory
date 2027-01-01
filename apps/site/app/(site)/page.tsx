@@ -1,41 +1,42 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Plus } from "lucide-react";
 import { FORMULAS, LOCKED, TOPIC_COLOR, TOTAL_FORMULAS, type Topic } from "@/lib/bank";
+import { PRICES, TRIAL_DAYS } from "@/lib/pricing";
 import { Tex } from "@lemmory/ui/Tex";
-import { Container, CtaLink, DemoCTA, SectionTitle } from "@/components/site/blocks";
+import { Container, CtaLink, SectionTitle, StartCTA, TextLink } from "@/components/site/blocks";
 import { TryIt } from "@/components/site/TryIt";
 import { ForgettingCurve, RESEARCH } from "@/components/site/research";
-import { ScrollReveal } from "@/components/site/ScrollReveal";
 import { ProductTour } from "@/components/site/ProductTour";
 import { ReviewCalendar, ReviewRoute, StepCard } from "@/components/site/HowItWorks";
 
-// The homepage's wording, top to bottom. Lists of items (problems, steps, topics) follow below.
+// The homepage's wording, top to bottom. Lists of items (steps, topics, questions) follow below.
 const TEXT = {
   hero: {
-      body: "Flashcards with spaced repetition, built for competition math. Teachers assign the formulas they teach, students spend five minutes a day, and each formula returns right before it's forgotten.",
-    button: "Try the student demo",
-    second: "See the teacher view",
+    body: "Daily review for competition math. Teachers assign the formulas they teach, students spend five minutes a day, and each formula comes back right before it's forgotten.",
+    button: "Get started",
+    second: "Try the demo",
   },
-  bank: { title: <>{TOTAL_FORMULAS} formulas, from AMC 8 to AIME and calculus rounds</>, link: "See the formula bank", linkNote: "Open it in the demo" },
-  mission: {
-    quote: "Every formula a student learns should still be there on contest day.",
-    body: "We make review part of the course, so every student keeps what they're taught, not just the ones with perfect study habits.",
-  },
-  inside: { title: "A look inside", body: "Real screens from the app. The demo has all of them, with a sample class you can click around." },
   how: {
-    schedulerTitle: "One formula, 90 days",
-    schedulerBody: "Each right answer pushes the next review further out. A miss stays in that day's review until it's right, then the card comes back sooner. Two misses in a row on problems send it back to recall. Each square is a day:",
-    fsrsTitle: "What is FSRS?",
-    fsrsBody: "FSRS (Free Spaced Repetition Scheduler) is the open-source algorithm that decides when each card comes back. From a student's answers on a card, it estimates how strong that memory is, then schedules the next review for the day recall is predicted to drop to 90%. We use its published default settings, trained on hundreds of millions of real reviews.",
+    title: "Five minutes a day, scheduled for you",
+    calendarTitle: "One formula, 90 days",
+    calendarBody: "Each right answer pushes the next review further out. A miss brings the card back sooner. Pick what happens and see the days change:",
+    fsrsTitle: "How the schedule is worked out",
+    fsrsBody:
+      "Lemmory uses FSRS (Free Spaced Repetition Scheduler), an open-source algorithm. From a student's answers on a card, it estimates how strong that memory is, then schedules the next review for the day recall is predicted to drop to 90%. We use its published default settings.",
   },
-  research: { title: "Built on how memory actually works" },
+  problem: {
+    title: "Classes teach a formula once, then move on",
+    body: "By contest day, the students who still know it are the ones with perfect study habits. Lemmory makes review part of the course, so everyone else keeps it too.",
+  },
+  inside: { title: "What students and teachers see" },
+  bank: {
+    title: <>{TOTAL_FORMULAS} formulas, from AMC 8 to AIME and calculus rounds</>,
+    body: "Every formula has its recall card and practice problems. Here's one from each topic.",
+    link: "Browse formulas in the demo",
+  },
+  research: { title: "Built on how memory works" },
+  faq: { title: "Common questions" },
 };
-
-const PROBLEMS = [
-  { title: "Formulas fade", body: "A week after studying, students who only re-read remembered 40%." },
-  { title: "Classes move on", body: "A class learns a formula, then jumps straight into the next topic." },
-  { title: "Sources are scattered across the internet", body: "AoPS Wiki, random PDFs, forum posts." },
-];
 
 // One well-known formula per topic, as a taste of the bank.
 const TOPICS: { topic: Topic; sample: string; tex: string }[] = [
@@ -51,29 +52,35 @@ const TOPICS: { topic: Topic; sample: string; tex: string }[] = [
 const COUNTS = [...FORMULAS, ...LOCKED].reduce<Partial<Record<Topic, number>>>((m, f) => ({ ...m, [f.topic]: (m[f.topic] ?? 0) + 1 }), {});
 
 const STEPS = [
-  { title: "The teacher assigns", body: "Keep teaching your own curriculum. Each week, assign the formulas you covered, and they go into every student's deck." },
-  { title: "Students review daily", body: "A few minutes a day: type each formula from memory, then, once it sticks, use it on real problems." },
-  { title: "It comes back on time", body: "Each card returns right before it would be forgotten." },
+  { title: "The teacher assigns", body: "Keep your own curriculum. Each week, assign the formulas you covered, and they go into every student's deck." },
+  { title: "Students review daily", body: "They type each formula from memory. Once it sticks, they use it on real contest problems." },
+  { title: "It comes back on time", body: "Each card returns right before it would be forgotten, with longer and longer gaps." },
 ];
 
-export default function Overview() {
+const QUESTIONS = [
+  { q: "Do I have to change how I teach?", a: "No. Keep your own course and assign formulas as you cover them. Lemmory only handles the review." },
+  { q: "What if a student types the formula a different way?", a: "Any equivalent form counts, and a one-letter typo gets a free retry." },
+  {
+    q: "What does it cost?",
+    a: `Teachers and students on their own start with ${TRIAL_DAYS} free days. After that, academies and clubs pay $${PRICES.academy.perStudent} per student a month, with clubs capped at $${PRICES.club.classCap} a class, and students on their own pay $${PRICES.student.monthly} a month. Students in a teacher's class never pay. Payments aren't connected yet, so nothing is charged for now.`,
+  },
+  { q: "Can students under 13 use it?", a: "Yes, once a parent or their school agrees. We ask for a parent's email at sign-up, and they can sign online." },
+  { q: "Can I use it without a class?", a: "Yes. Sign up as a student on your own, pick formulas from the bank, and review them on the same schedule." },
+];
+
+export default function Home() {
   return (
     <div>
-      <ScrollReveal />
-      <section className="overflow-x-clip border-b border-line">
+      <section className="border-b border-line">
         <Container className="grid items-center gap-12 pt-12 pb-10 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-16 lg:pt-20">
           <div>
-            {/* Two lines, two voices: the promise in ink, then the harder part a step quieter. */}
-            <h1 className="text-[37px] leading-[1.02] font-bold tracking-[-0.045em] sm:text-[60px]">
-              <span className="block">Remember every formula.</span>
-              <span className="block text-ink/40">Know when to use it.</span>
+            <h1 className="text-[40px] leading-[1.02] font-bold tracking-[-0.045em] sm:text-[60px]">
+              <span className="block">Remember every formula.</span> <span className="block">Know when to use it.</span>
             </h1>
-            <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-pretty text-ink/75">{TEXT.hero.body}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <CtaLink href="/student">{TEXT.hero.button}</CtaLink>
-              <Link href="/teacher" className="font-medium underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
-                {TEXT.hero.second}
-              </Link>
+            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-pretty text-ink/75">{TEXT.hero.body}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <CtaLink href="/signup">{TEXT.hero.button}</CtaLink>
+              <TextLink href="/demo">{TEXT.hero.second}</TextLink>
             </div>
           </div>
           {/* The real card, recall then application, right where the product needs explaining. */}
@@ -87,136 +94,114 @@ export default function Overview() {
         </Container>
       </section>
 
-      <Container as="section" className="py-20 lg:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionTitle reveal className="max-w-xl">
-            {TEXT.bank.title}
-          </SectionTitle>
-          <Link href="/student/bank" className="font-medium underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
-            {TEXT.bank.link}
-          </Link>
-        </div>
-        {/* One row per topic, like a list in the app: the topic, a formula from it, and how many there are. */}
-        <ul data-reveal className="mt-10 overflow-hidden rounded-xl border border-line bg-white">
-          {TOPICS.map((t) => (
-            <li key={t.topic} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-b border-line px-5 py-3.5 last:border-b-0 sm:grid-cols-[11rem_12rem_minmax(0,1fr)_3rem]">
-              <p className="flex items-center gap-2.5 font-medium">
-                <span className="size-2 rounded-full" style={{ background: TOPIC_COLOR[t.topic] }} />
-                {t.topic}
-              </p>
-              <p className="tabular-nums text-right text-sm text-ink/55 sm:order-last">{COUNTS[t.topic] ?? 0}</p>
-              <p className="col-span-2 text-sm text-ink/60 sm:col-span-1">{t.sample}</p>
-              <Tex math={t.tex} className="math-scroll col-span-2 block text-[15px] sm:col-span-1" />
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-sm text-ink/55">{TEXT.bank.linkNote}: every formula has its recall card and practice problems.</p>
-      </Container>
+      <section id="how" className="scroll-mt-16 border-b border-line bg-white py-20 lg:py-24">
+        <Container>
+          <SectionTitle>{TEXT.how.title}</SectionTitle>
+          <ol className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title}>
+                <StepCard step={i} />
+                <h3 className="mt-5 flex items-center gap-2.5 text-lg font-semibold">
+                  <span className="tabular-nums grid size-6 place-items-center rounded-md bg-lemon text-sm">{i + 1}</span>
+                  {s.title}
+                </h3>
+                <p className="mt-1.5 leading-relaxed text-ink/75">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-20">
+            <h3 className="text-2xl font-bold">{TEXT.how.calendarTitle}</h3>
+            <p className="mt-2 max-w-2xl leading-relaxed text-ink/75">{TEXT.how.calendarBody}</p>
+            <ReviewCalendar />
+            <details className="mt-8 max-w-3xl">
+              <summary className="cursor-pointer py-2 font-semibold hover:underline">{TEXT.how.fsrsTitle}</summary>
+              <p className="mt-1 leading-relaxed text-ink/75">{TEXT.how.fsrsBody}</p>
+            </details>
+          </div>
+        </Container>
+      </section>
 
       {/* The photo is nearly black at its edges, so it runs straight into the dark section. */}
       <section className="bg-ink text-white">
         <div className="grid lg:grid-cols-2">
           {/* Photo by Kevin Yudhistira Alloni: unsplash.com/photos/WBU233kGI6g (Unsplash License). */}
-          <div className="relative aspect-[21/9] lg:aspect-auto">
+          <div className="relative aspect-[16/9]">
             <Image src="/photos/desk-at-night-large.jpg" alt="A student seen from behind, working late at a desk under a lamp, with a calendar and sticky notes on the wall" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
-          <div className="px-5 py-16 lg:px-16 lg:py-24">
-            <h2 data-reveal className="max-w-2xl text-[30px] leading-[1.15] font-semibold tracking-[-0.03em] text-balance sm:text-[38px] lg:max-w-lg">
-              Right now, no one actively helps students put formulas into long-term memory.
-            </h2>
-            <ol className="mt-10 grid gap-x-8 md:grid-cols-3 lg:max-w-lg lg:grid-cols-1">
-              {PROBLEMS.map((p, i) => (
-                <li key={p.title} data-reveal className="flex gap-5 border-t border-white/15 py-5">
-                  <span className="tabular-nums text-lg leading-7 font-semibold text-lemon">{i + 1}</span>
-                  <div>
-                    <h3 className="text-lg font-medium tracking-[-0.015em]">{p.title}</h3>
-                    <p className="mt-1 leading-relaxed text-white/65">{p.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <div className="self-center px-5 py-14 lg:px-16">
+            <SectionTitle className="max-w-lg">{TEXT.problem.title}</SectionTitle>
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/75">{TEXT.problem.body}</p>
           </div>
         </div>
       </section>
 
-      <section className="border-b border-line">
-        <Container className="py-20 lg:py-28">
-          <blockquote data-reveal className="max-w-3xl border-l-[5px] border-lemon pl-6 sm:pl-8">
-            <p className="text-[28px] leading-[1.2] font-semibold tracking-[-0.03em] text-balance sm:text-[40px]">{TEXT.mission.quote}</p>
-            <p className="mt-5 max-w-xl text-lg text-ink/65">{TEXT.mission.body}</p>
-          </blockquote>
-        </Container>
-      </section>
+      <Container as="section" className="py-20 lg:py-24">
+        <SectionTitle>{TEXT.inside.title}</SectionTitle>
+        <div className="mt-10">
+          <ProductTour />
+        </div>
+      </Container>
 
-      <section id="inside" className="scroll-mt-20 py-20 lg:py-24">
+      <section id="bank" className="scroll-mt-16 border-y border-line bg-white py-20 lg:py-24">
         <Container>
-          <SectionTitle reveal>{TEXT.inside.title}</SectionTitle>
-          <p data-reveal className="mt-3 max-w-2xl text-lg text-ink/65">
-            {TEXT.inside.body}
-          </p>
-          <div data-reveal className="mt-10">
-            <ProductTour />
-          </div>
-        </Container>
-      </section>
-
-      <section id="how" className="scroll-mt-20 overflow-x-clip border-y border-line bg-white py-20 lg:py-24">
-        <Container>
-          <h2 data-reveal className="text-[32px] leading-[1.02] font-bold tracking-[-0.04em] sm:text-[52px]">
-            <span className="block">Five minutes a day.</span>
-            <span className="block text-ink/40">The scheduling is automatic.</span>
-          </h2>
-          <ol className="mt-14 grid gap-x-10 gap-y-12 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <li key={s.title} data-reveal>
-                <StepCard step={i} />
-                <p className="mt-6 flex items-center gap-2.5 text-lg font-semibold tracking-[-0.015em]">
-                  <span className="tabular-nums grid size-6 place-items-center rounded-md bg-lemon text-sm">{i + 1}</span>
-                  {s.title}
+          <SectionTitle className="max-w-xl">{TEXT.bank.title}</SectionTitle>
+          <p className="mt-3 max-w-2xl text-lg text-ink/75">{TEXT.bank.body}</p>
+          <ul className="mt-10 border-t border-line">
+            {TOPICS.map((t) => (
+              <li key={t.topic} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-b border-line py-3.5 sm:grid-cols-[11rem_12rem_minmax(0,1fr)_7rem]">
+                <p className="flex items-center gap-2.5 font-semibold">
+                  <span className="size-2.5 rounded-full" style={{ background: TOPIC_COLOR[t.topic] }} />
+                  {t.topic}
                 </p>
-                <p className="mt-1.5 leading-relaxed text-ink/65">{s.body}</p>
+                <p className="tabular-nums text-right text-sm text-mute sm:order-last">{COUNTS[t.topic] ?? 0} formulas</p>
+                <p className="col-span-2 text-ink/75 sm:col-span-1">{t.sample}</p>
+                <Tex math={t.tex} className="math-scroll col-span-2 block sm:col-span-1" />
               </li>
             ))}
-          </ol>
-
-          <div data-reveal className="mt-20 lg:mt-24">
-            <h3 className="text-[26px] leading-tight font-bold tracking-[-0.03em] sm:text-[30px]">{TEXT.how.schedulerTitle}</h3>
-            <p className="mt-2 max-w-2xl leading-relaxed text-ink/65">{TEXT.how.schedulerBody}</p>
-            <ReviewCalendar />
-            <aside className="mt-12 max-w-3xl rounded-xl border border-line bg-canvas px-6 py-5">
-              <p className="font-semibold">{TEXT.how.fsrsTitle}</p>
-              <p className="mt-1.5 leading-relaxed text-ink/70">{TEXT.how.fsrsBody}</p>
-            </aside>
+          </ul>
+          <div className="mt-5">
+            <TextLink href="/demo/student/bank">{TEXT.bank.link}</TextLink>
           </div>
         </Container>
       </section>
 
-      <section id="research" className="scroll-mt-20">
-        <Container className="py-20 lg:py-24">
-          <SectionTitle reveal>{TEXT.research.title}</SectionTitle>
-          <div className="mt-10 grid items-start gap-12 lg:grid-cols-[1fr_1.15fr]">
-            <div data-reveal>
-              <ForgettingCurve />
-            </div>
-            <div className="divide-y divide-line">
-              {RESEARCH.map((r) => (
-                <article key={r.label} data-reveal className="py-5 first:pt-0">
-                  <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-                    <span className="tabular-nums text-2xl font-bold tracking-[-0.035em]">{r.stat}</span>
-                    <span className="text-sm text-ink/55">{r.label}</span>
-                  </p>
-                  <p className="mt-1.5 leading-relaxed text-ink/70">{r.use}</p>
-                  <a href={r.href} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-ink/55 underline decoration-ink/20 underline-offset-2 hover:text-ink">
-                    {r.cite}
-                  </a>
-                </article>
-              ))}
-            </div>
+      <Container as="section" id="research" className="scroll-mt-16 py-20 lg:py-24">
+        <SectionTitle>{TEXT.research.title}</SectionTitle>
+        <div className="mt-10 grid items-start gap-12 lg:grid-cols-[1fr_1.15fr]">
+          <ForgettingCurve />
+          <div className="divide-y divide-line-2">
+            {RESEARCH.map((r) => (
+              <article key={r.label} className="py-5 first:pt-0">
+                <h3 className="text-lg font-semibold">{r.use}</h3>
+                <p className="mt-1 leading-relaxed text-ink/75">{r.body}</p>
+                <a href={r.href} target="_blank" rel="noreferrer" className="mt-1.5 inline-block text-sm text-mute underline decoration-ink/25 underline-offset-2 hover:text-ink">
+                  {r.cite}
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </Container>
+
+      <section className="border-t border-line">
+        <Container className="grid gap-8 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:py-24">
+          <SectionTitle>{TEXT.faq.title}</SectionTitle>
+          <div className="border-t border-line-2">
+            {QUESTIONS.map((x) => (
+              <details key={x.q} className="group border-b border-line-2">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+                  {x.q}
+                  <Plus aria-hidden size={20} className="shrink-0 text-mute transition-transform group-open:rotate-45 motion-reduce:transition-none" />
+                </summary>
+                <p className="max-w-2xl pb-5 leading-relaxed text-ink/75">{x.a}</p>
+              </details>
+            ))}
           </div>
         </Container>
       </section>
 
-      <DemoCTA />
+      <StartCTA />
     </div>
   );
 }
