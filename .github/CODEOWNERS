@@ -1,2 +1,2 @@
-# Every change to main needs approval from the repo owner (enforced by the "Protect Main" ruleset).
+# Pull requests ask the repo owner for a review by default. Approval isn't required to merge.
 * @ryancho823-boop
