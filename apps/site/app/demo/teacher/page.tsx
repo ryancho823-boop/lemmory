@@ -6,7 +6,9 @@ import { FORMULA_BY_ID, TOPIC_COLOR, topicOf } from "@/lib/bank";
 import { useStore } from "@/lib/store";
 import { CLASS_NAME } from "@/lib/sim";
 import { LOW_ACCURACY, classFormulaHealth, isBehind, summary, weakestTopic } from "@lemmory/core/analytics";
+import { classCharts } from "@lemmory/core/class-charts";
 import { BarList } from "@lemmory/ui/charts";
+import { ClassCharts } from "@lemmory/ui/ClassCharts";
 
 /** Formulas under this first-try accuracy are listed under "What the class is forgetting". */
 const FORGETTING = 0.8;
@@ -133,6 +135,12 @@ export default function TeacherOverview() {
           </Panel>
         </div>
       </div>
+
+      <ClassCharts
+        data={classCharts(students, state.assignments.map((a) => a.formulaId), today, FORMULA_BY_ID)}
+        studentHref="/demo/teacher/students/"
+        formulaHref="/demo/teacher/formulas/"
+      />
     </div>
   );
 }

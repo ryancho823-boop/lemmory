@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { FORMULA_BY_ID, TOPIC_COLOR } from "@lemmory/core/formulas";
 import { LOW_ACCURACY, classFormulaHealth, isBehind, summary, weakestTopic } from "@lemmory/core/analytics";
+import { classCharts } from "@lemmory/core/class-charts";
 import { BarList } from "@lemmory/ui/charts";
+import { ClassCharts } from "@lemmory/ui/ClassCharts";
 
 /** Formulas under this first-try accuracy are listed under "What the class is forgetting". */
 const FORGETTING = 0.8;
@@ -169,6 +171,14 @@ export default async function Overview({ params }: PageProps<"/c/[classId]">) {
           </Panel>
         </div>
       </div>
+
+      {students.length > 0 && (
+        <ClassCharts
+          data={classCharts(students, assignments.map((a) => a.formulaId), today, FORMULA_BY_ID)}
+          studentHref={`${base}/students/`}
+          formulaHref={`${base}/formulas/`}
+        />
+      )}
     </div>
   );
 }
