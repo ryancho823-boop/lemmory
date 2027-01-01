@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { ContactLink, DocPage, DocSection } from "@/components/site/Doc";
-import { TRIAL_DAYS } from "@/lib/pricing";
+import { FREE_FOR_NOW, TRIAL_DAYS } from "@/lib/pricing";
 
 export const metadata = { title: "Terms · Lemmory" };
 
 export default function Terms() {
   return (
-    <DocPage title="Terms" updated="November 7, 2026">
+    <DocPage title="Terms" updated="January 1, 2027">
       <p>These are the rules for using Lemmory. By making an account, you agree to them.</p>
 
       <DocSection title="Accounts">
@@ -25,10 +25,17 @@ export default function Terms() {
       </DocSection>
 
       <DocSection title="Plans and trials">
-        <p>
-          Every plan starts with a {TRIAL_DAYS}-day free trial. The prices are on the <Link href="/pricing">pricing page</Link>. When a trial ends
-          without a paid plan, reviewing pauses until one starts; nothing is deleted. Students in a class on a paid plan never pay. Payments aren&apos;t connected yet, so choosing a plan doesn&apos;t charge you anything for now. We&apos;ll tell you before that changes.
-        </p>
+        {FREE_FOR_NOW ? (
+          <p>
+            Lemmory is free for now: you don&apos;t need a plan or a payment to use it. The <Link href="/pricing">pricing page</Link> shows what it will
+            cost later. We&apos;ll tell you before we start charging, and you won&apos;t be charged unless you choose a plan. Students in a class never pay.
+          </p>
+        ) : (
+          <p>
+            Every plan starts with a {TRIAL_DAYS}-day free trial. The prices are on the <Link href="/pricing">pricing page</Link>. When a trial ends
+            without a paid plan, reviewing pauses until one starts; nothing is deleted. Students in a class on a paid plan never pay. Payments aren&apos;t connected yet, so choosing a plan doesn&apos;t charge you anything for now. We&apos;ll tell you before that changes.
+          </p>
+        )}
       </DocSection>
 
       <DocSection title="Using it fairly">

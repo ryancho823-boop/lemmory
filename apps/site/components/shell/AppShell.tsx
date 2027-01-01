@@ -6,6 +6,7 @@ import { Frame } from "@lemmory/ui/Shell";
 import { useStore } from "@/lib/store";
 import { YOU } from "@/lib/sim";
 import { streak } from "@lemmory/core/analytics";
+import { FREE_FOR_NOW } from "@lemmory/core/plans";
 import { DEMO_MAX_DAYS } from "@/lib/demo";
 import { SIGNUP_URL } from "@/lib/links";
 import { cx } from "@lemmory/ui/ui";
@@ -127,7 +128,7 @@ export function AppShell({ role, children }: { role: Role; children: React.React
               <p className="mt-2 text-ink/60">
                 The demo runs {DEMO_MAX_DAYS} days ahead.{" "}
                 <a href={SIGNUP_URL} className="font-semibold text-ink underline">
-                  Start a free trial
+                  {FREE_FOR_NOW ? "Sign up free" : "Start a free trial"}
                 </a>{" "}
                 to use it with a real class.
               </p>

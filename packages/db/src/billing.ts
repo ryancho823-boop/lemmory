@@ -3,7 +3,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { db } from "./client";
 import { newId, sha256 } from "./password";
 import { plans, studentPlans, trialClaims } from "./schema";
-import { PRICES as SHARED_PRICES, TRIAL_DAYS, TRIALS_PER_NETWORK } from "@lemmory/core/plans";
+import { FREE_FOR_NOW, PRICES as SHARED_PRICES, TRIAL_DAYS, TRIALS_PER_NETWORK } from "@lemmory/core/plans";
 
 // The numbers live in packages/core/src/plans.ts, shared with the main site's pricing page.
 // Checkout is simulated: nothing is charged until a payment provider is connected.
@@ -20,16 +20,21 @@ export const PRICES = {
 
 export { TRIAL_DAYS };
 
+/** The FREE_FOR_NOW switch. An object so the tests can turn it off and cover trials and payments too. */
+export const billing = { freeForNow: FREE_FOR_NOW };
+
 /**
  * Where a plan stands right now:
+ * - "free": Lemmory is free for now, so there's nothing to start or pay (see FREE_FOR_NOW)
  * - "none": hasn't started a trial or paid yet
  * - "trial": on the free trial, until `endsAt`
  * - "active": paid
  * - "expired": the trial ran out and nothing's paid. Everything is locked until they pay.
  */
-export type PlanState = { state: "none" | "trial" | "active" | "expired"; endsAt: Date | null };
+export type PlanState = { state: "free" | "none" | "trial" | "active" | "expired"; endsAt: Date | null };
 
 function stateOf(trialEndsAt: Date | null, paidAt: Date | null, now: Date): PlanState {
+  if (billing.freeForNow) return { state: "free", endsAt: null };
   if (paidAt) return { state: "active", endsAt: null };
   if (!trialEndsAt) return { state: "none", endsAt: null };
   return { state: trialEndsAt > now ? "trial" : "expired", endsAt: trialEndsAt };
@@ -132,6 +137,7 @@ export const planState = (plan: Pick<PlanRow, "pilotEndsAt" | "paidAt"> | null, 
 
 /** Start the free trial of the plan the teacher picked. Returns why not, if they can't have one. */
 export async function startTrial(teacherId: string, kind: PlanKind, source: TrialSource) {
+  if (billing.freeForNow) return null;
   if (await getPlan(teacherId)) return "You've already started a plan.";
   const problem = await trialProblem("teacher", source);
   if (problem) return problem;
@@ -176,8 +182,8 @@ export async function teacherActive(teacherId: string) {
   return isOpen(planState(await getPlan(teacherId)));
 }
 
-/** On a trial or paid: what lets a teacher's classes (or a student on their own) use Lemmory. */
-export const isOpen = ({ state }: PlanState) => state === "active" || state === "trial";
+/** Free for now, on a trial or paid: what lets a teacher's classes (or a student on their own) use Lemmory. */
+export const isOpen = ({ state }: PlanState) => state === "free" || state === "active" || state === "trial";
 
 // ── Students on their own ──
 
@@ -192,6 +198,7 @@ export const studentPlanState = (plan: StudentPlanRow | null, now = new Date()):
 
 /** Start a student's free trial of the individual plan. Returns why not, if they can't have one. */
 export async function startStudentTrial(studentId: string, source: TrialSource) {
+  if (billing.freeForNow) return null;
   if (await getStudentPlan(studentId)) return "You've already started the individual plan.";
   const problem = await trialProblem("student", source);
   if (problem) return problem;

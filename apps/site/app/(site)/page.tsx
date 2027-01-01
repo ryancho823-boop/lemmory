@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Plus } from "lucide-react";
 import { FORMULAS, LOCKED, TOPIC_COLOR, TOTAL_FORMULAS, type Topic } from "@/lib/bank";
-import { PRICES, TRIAL_DAYS } from "@/lib/pricing";
+import { FREE_FOR_NOW, PRICES, TRIAL_DAYS } from "@/lib/pricing";
 import { Tex } from "@lemmory/ui/Tex";
 import { Container, CtaLink, SectionTitle, StartCTA, TextLink } from "@/components/site/blocks";
 import { TryIt } from "@/components/site/TryIt";
@@ -62,7 +62,9 @@ const QUESTIONS = [
   { q: "What if a student types the formula a different way?", a: "Any equivalent form counts, and a one-letter typo gets a free retry." },
   {
     q: "What does it cost?",
-    a: `Teachers and students on their own start with ${TRIAL_DAYS} free days. After that, academies and clubs pay $${PRICES.academy.perStudent} per student a month, with clubs capped at $${PRICES.club.classCap} a class, and students on their own pay $${PRICES.student.monthly} a month. Students in a teacher's class never pay. Payments aren't connected yet, so nothing is charged for now.`,
+    a: FREE_FOR_NOW
+      ? `Nothing for now: Lemmory is free for classes, clubs and students on their own. Later, academies and clubs will pay $${PRICES.academy.perStudent} per student a month, with clubs capped at $${PRICES.club.classCap} a class, and students on their own will pay $${PRICES.student.monthly} a month. Students in a teacher's class never pay. We'll tell you before we start charging.`
+      : `Teachers and students on their own start with ${TRIAL_DAYS} free days. After that, academies and clubs pay $${PRICES.academy.perStudent} per student a month, with clubs capped at $${PRICES.club.classCap} a class, and students on their own pay $${PRICES.student.monthly} a month. Students in a teacher's class never pay. Payments aren't connected yet, so nothing is charged for now.`,
   },
   { q: "Can students under 13 use it?", a: "Yes, once a parent or their school agrees. We ask for a parent's email at sign-up, and they can sign online." },
   { q: "Can I use it without a class?", a: "Yes. Sign up as a student on your own, pick formulas from the bank, and review them on the same schedule." },

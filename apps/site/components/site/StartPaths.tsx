@@ -1,12 +1,12 @@
 import { INDIVIDUAL_SIGNUP_URL, JOIN_URL, SIGNUP_URL } from "@/lib/links";
-import { PRICES, TRIAL_DAYS } from "@/lib/pricing";
+import { FREE_FOR_NOW, PRICES, TRIAL_DAYS } from "@/lib/pricing";
 
 // The three ways into Lemmory. Each one says what you need and goes straight to the right sign-up form.
 const PATHS = [
   {
     title: "I teach a class or club",
     body: "Create a class, share its join code, and assign the formulas you teach.",
-    cost: `Free for ${TRIAL_DAYS} days, then from $${PRICES.club.perStudent} per student a month`,
+    cost: FREE_FOR_NOW ? `Free for now (later, from $${PRICES.club.perStudent} per student a month)` : `Free for ${TRIAL_DAYS} days, then from $${PRICES.club.perStudent} per student a month`,
     action: "Create a teacher account",
     href: SIGNUP_URL,
   },
@@ -20,7 +20,7 @@ const PATHS = [
   {
     title: "I'm studying on my own",
     body: "Build your own deck from the formula bank and review it every day.",
-    cost: `Free for ${TRIAL_DAYS} days, then $${PRICES.student.monthly} a month`,
+    cost: FREE_FOR_NOW ? `Free for now (later, $${PRICES.student.monthly} a month)` : `Free for ${TRIAL_DAYS} days, then $${PRICES.student.monthly} a month`,
     action: "Create a student account",
     href: INDIVIDUAL_SIGNUP_URL,
   },

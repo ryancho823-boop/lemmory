@@ -15,7 +15,9 @@ const { and, eq } = await import("drizzle-orm");
 const { db } = await import("../src/client");
 const schema = await import("../src/schema");
 const { checkLogin, createStudent, createTeacher } = await import("../src/accounts");
-const { checkoutStudent, startStudentTrial, startTrial } = await import("../src/billing");
+const { getStudentPlan, teacherActive, checkoutStudent, startStudentTrial, startTrial, billing } = await import("../src/billing");
+// These tests cover trials and payments; the free-for-now test turns this back on.
+billing.freeForNow = false;
 const { assign, createClass, unassign } = await import("../src/teacher");
 const student = await import("../src/student");
 const { dayInZone } = await import("@lemmory/core/days");
@@ -58,6 +60,40 @@ test("a second free trial from the same browser is refused", async () => {
   const again = (await createStudent("Again Test", "again", "correct-horse", "UTC"))!;
   assert.match((await startStudentTrial(again, { device: "solo-device" }))!, /this browser/);
   assert.equal(await student.canStudentReview(again), false);
+});
+
+test("while Lemmory is free, nobody needs a trial or a payment", async () => {
+  billing.freeForNow = true;
+  try {
+    const teacher = (await createTeacher("Free Teacher", "free@test.test", "correct-horse"))!;
+    assert.equal(await teacherActive(teacher), true);
+    const solo = (await createStudent("Free Solo", "freesolo", "correct-horse", "UTC"))!;
+    assert.equal(await student.canStudentReview(solo), true);
+    await student.joinClass(solo, await createClass(teacher, settings("Free Class")));
+    assert.equal(await student.classCovers(solo), true, "the teacher never picked a plan");
+    // An old trial that ran out doesn't lock anyone, and no new trial is used up.
+    const old = (await createStudent("Free Old", "freeold", "correct-horse", "UTC"))!;
+    await db.insert(schema.studentPlans).values({ studentId: old, trialEndsAt: new Date(0) });
+    assert.equal(await student.canStudentReview(old), true);
+    assert.equal(await startStudentTrial(solo, { device: "free-device" }), null);
+    assert.equal(await getStudentPlan(solo), null);
+  } finally {
+    billing.freeForNow = false;
+  }
+});
+
+test("while Lemmory is free, a school's permission still covers only its classes", async () => {
+  billing.freeForNow = true;
+  try {
+    const child = (await createStudent("Free Child", "freechild", "correct-horse", "UTC", undefined, { consent: "school" }))!;
+    assert.equal(await student.canStudentReview(child), false);
+    await student.joinClass(child, classA);
+    assert.equal(await student.canStudentReview(child), true);
+    await student.leaveClass(child, classA);
+    assert.equal(await student.canStudentReview(child), false);
+  } finally {
+    billing.freeForNow = false;
+  }
 });
 
 test("one class whose teacher's plan is still open is enough", async () => {

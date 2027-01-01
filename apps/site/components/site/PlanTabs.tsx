@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cx } from "@lemmory/ui/ui";
+import { FreeTag, cx } from "@lemmory/ui/ui";
 import { INDIVIDUAL_SIGNUP_URL, SIGNUP_URL } from "@/lib/links";
-import { TIER_ACCENT as ACCENT, type Tier } from "@/lib/pricing";
+import { FREE_FOR_NOW, TEACHER_CTA, TIER_ACCENT as ACCENT, type Tier } from "@/lib/pricing";
 
 /**
  * One button per plan; the chosen plan's details show below. The URL's #academy, #club or #student picks one.
@@ -53,7 +53,7 @@ export function PlanTabs({ tiers, teacherRules }: { tiers: Tier[]; teacherRules:
               {x.who}
             </span>
             <span className="block text-sm">
-              {x.price} {x.per}
+              {FREE_FOR_NOW ? "Free for now" : `${x.price} ${x.per}`}
             </span>
           </button>
         ))}
@@ -63,15 +63,16 @@ export function PlanTabs({ tiers, teacherRules }: { tiers: Tier[]; teacherRules:
         <div className={cx("rounded-lg border-l-4 p-7 md:sticky md:top-24 md:self-start", a.bar, a.soft)}>
           <h2 className="text-4xl font-extrabold tracking-tight">{t.who}</h2>
           <p className="mt-4">
-            <span className="text-5xl font-extrabold">{t.price}</span> <span className="text-lg">{t.per}</span>
+            <span className={cx("text-5xl font-extrabold", FREE_FOR_NOW && "text-ink/50 line-through")}>{t.price}</span> <span className="text-lg">{t.per}</span>
           </p>
+          {FREE_FOR_NOW && <FreeTag className="mt-3" />}
           {t.note && <p className="mt-1 font-semibold">{t.note}</p>}
           <p className="mt-5 text-lg leading-relaxed text-ink/80">{t.intro}</p>
           <a
             href={t.id === "student" ? INDIVIDUAL_SIGNUP_URL : SIGNUP_URL}
             className="mt-7 inline-flex h-11 items-center rounded-lg bg-ink px-5 font-semibold text-white hover:bg-ink/85"
           >
-            {t.id === "student" ? "Sign up as a student" : "Start a free trial"}
+            {t.id === "student" ? "Sign up as a student" : TEACHER_CTA}
           </a>
         </div>
 

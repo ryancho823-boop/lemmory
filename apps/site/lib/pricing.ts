@@ -1,9 +1,16 @@
 // The plans, for the pricing cards on "For users" and the Plan details page. The numbers come from packages/core/src/plans.ts,
 // which the apps' billing uses too, so the site and the apps always agree.
-import { TRIAL_DAYS, PRICES } from "@lemmory/core/plans";
+import { FREE_FOR_NOW, TRIAL_DAYS, PRICES } from "@lemmory/core/plans";
 import { TOTAL_FORMULAS } from "@/lib/bank";
 
-export { TRIAL_DAYS, PRICES };
+export { FREE_FOR_NOW, TRIAL_DAYS, PRICES };
+
+// While Lemmory is free (FREE_FOR_NOW in plans.ts), the prices stay up as what it will cost later.
+
+/** The sign-up button under a teacher plan. */
+export const TEACHER_CTA = FREE_FOR_NOW ? "Sign up free" : "Start a free trial";
+
+const COST_TITLE = FREE_FOR_NOW ? "What it will cost later" : "What you pay";
 
 export interface Tier {
   id: "academy" | "club" | "student";
@@ -47,7 +54,7 @@ export const TIERS: Tier[] = [
     details: [
       { title: "What you get", items: TEACHER_FEATURES },
       {
-        title: "What you pay",
+        title: COST_TITLE,
         items: [
           `$${academy.perStudent} for each student, every month`,
           "A student in two of your classes is only counted once",
@@ -67,7 +74,7 @@ export const TIERS: Tier[] = [
     details: [
       { title: "What you get", items: TEACHER_FEATURES },
       {
-        title: "What you pay",
+        title: COST_TITLE,
         items: [
           `$${club.perStudent} for each student, every month`,
           `Never more than $${club.classCap} a month per class, however many students join`,
@@ -86,7 +93,7 @@ export const TIERS: Tier[] = [
     bestFor: "You're studying on your own, not in a class.",
     price: `$${student.monthly}`,
     per: "per month",
-    note: `The first ${TRIAL_DAYS} days are free`,
+    note: FREE_FOR_NOW ? undefined : `The first ${TRIAL_DAYS} days are free`,
     intro: "For students preparing for contests on their own.",
     details: [
       {
@@ -98,15 +105,19 @@ export const TIERS: Tier[] = [
         ],
       },
       {
-        title: "What you pay",
-        items: [`Free for the first ${TRIAL_DAYS} days`, `Then $${student.monthly} a month, once payments are connected`, "Not needed if your teacher's plan already covers your class"],
+        title: COST_TITLE,
+        items: [...(FREE_FOR_NOW ? [`$${student.monthly} a month`] : [`Free for the first ${TRIAL_DAYS} days`, `Then $${student.monthly} a month, once payments are connected`]), "Not needed if your teacher's plan already covers your class"],
       },
     ],
   },
 ];
 
 /** Rules for the teacher plans (academies and clubs), not the individual student plan. */
-export const TEACHER_PLAN_RULES = [
+export const TEACHER_PLAN_RULES = FREE_FOR_NOW ? [
+  "Free for now, with every feature and no limit on students.",
+  "Nothing to pay or set up. We'll tell you before we start charging.",
+  "Your students never pay.",
+] : [
   `Free for the first ${TRIAL_DAYS} days.`,
   "After that, enter your academy's or school's details to keep going. Your classes and students' progress are saved.",
   "Payments aren't connected yet, so nothing is charged for now. We'll tell you before that changes.",

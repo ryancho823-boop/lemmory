@@ -1,6 +1,6 @@
 // Small building blocks shared by the main site's pages.
 import Link from "next/link";
-import { TRIAL_DAYS } from "@lemmory/core/plans";
+import { FREE_FOR_NOW, TRIAL_DAYS } from "@lemmory/core/plans";
 import { cx } from "@lemmory/ui/ui";
 
 /** The page's content width, centered with side padding. Every section lines up on it. */
@@ -55,7 +55,7 @@ export function StartCTA() {
       <div className="flex flex-wrap items-center justify-between gap-6 rounded-xl bg-lemon px-6 py-8 sm:px-10">
         <div className="max-w-xl">
           <h2 className="text-2xl font-bold tracking-[-0.025em]">Start with this week&apos;s formulas</h2>
-          <p className="mt-1.5 text-ink/80">Free for {TRIAL_DAYS} days, for a class or on your own.</p>
+          <p className="mt-1.5 text-ink/80">{FREE_FOR_NOW ? "Free for now" : `Free for ${TRIAL_DAYS} days`}, for a class or on your own.</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <CtaLink href="/signup">Get started</CtaLink>

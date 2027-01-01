@@ -58,19 +58,23 @@ export interface StudentView {
 /**
  * Can this student use Lemmory? Yes if their own individual plan is on its free trial or
  * paid, or if any of their classes' teachers is. Otherwise everything but the plan page is locked.
+ * While Lemmory is free, everyone can, except a child whose only permission is their school's:
+ * that covers the school's classes, not studying alone.
  */
 export async function canStudentReview(studentId: string) {
   const [plan, covered] = await Promise.all([getStudentPlan(studentId), classCovers(studentId)]);
-  return isOpen(studentPlanState(plan)) || covered;
+  if (covered) return true;
+  const own = studentPlanState(plan);
+  return own.state === "free" ? !(await schoolPermissionOnly(studentId)) : isOpen(own);
 }
 
-/** Is any of the student's classes on a teacher's trial or paid plan? (One query: this runs on every answer.) */
+/** Is any of the student's classes free for now, or on a teacher's trial or paid plan? (One query: this runs on every answer.) */
 export async function classCovers(studentId: string) {
   const teacherPlans = await db
     .select({ pilotEndsAt: plans.pilotEndsAt, paidAt: plans.paidAt })
     .from(enrollments)
     .innerJoin(classes, eq(classes.id, enrollments.classId))
-    .innerJoin(plans, eq(plans.teacherId, classes.teacherId))
+    .leftJoin(plans, eq(plans.teacherId, classes.teacherId))
     .where(eq(enrollments.studentId, studentId));
   return teacherPlans.some((p) => isOpen(planState(p)));
 }

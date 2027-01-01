@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Lock } from "lucide-react";
-import { Button } from "@lemmory/ui/ui";
+import { Button, FreeTag } from "@lemmory/ui/ui";
 import { Field } from "@lemmory/ui/Shell";
 import { buyStudentPlan, startTrialAction } from "../../actions";
 
@@ -10,7 +10,7 @@ interface Props {
   price: number;
   body: string;
   trialDays: number;
-  state: "none" | "trial" | "active" | "expired";
+  state: "free" | "none" | "trial" | "active" | "expired";
   /** "May 4", when the trial ends or ended. */
   endsOn: string | null;
 }
@@ -19,6 +19,15 @@ interface Props {
 export function StudentPlan({ price, body, trialDays, state, endsOn }: Props) {
   const [paying, setPaying] = useState(state === "expired");
   if (state === "active") return <p className="mt-1 text-ink/75">You&apos;re on the individual plan (${price} a month).</p>;
+  if (state === "free")
+    return (
+      <div className="mt-2">
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className="text-2xl font-extrabold text-ink/50 line-through">${price}</span> <span className="text-ink/70">per month</span> <FreeTag />
+        </p>
+        <p className="mt-1 text-ink/75">{body} There&apos;s nothing to pay, and we&apos;ll tell you before that changes.</p>
+      </div>
+    );
   return (
     <div className="mt-2">
       <p>

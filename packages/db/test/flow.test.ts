@@ -15,7 +15,9 @@ const { and, eq } = await import("drizzle-orm");
 const { db } = await import("../src/client");
 const schema = await import("../src/schema");
 const { changePassword, checkLogin, createStudent, createTeacher, deleteAccount } = await import("../src/accounts");
-const { startTrial } = await import("../src/billing");
+const { startTrial, billing } = await import("../src/billing");
+// These tests cover trials and payments; the free-for-now test turns this back on.
+billing.freeForNow = false;
 const { assign, createClass, deleteClass, newGame, unassign } = await import("../src/teacher");
 const student = await import("../src/student");
 const { loadClass } = await import("../src/records");

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { FreeTag, cx } from "@lemmory/ui/ui";
 import { Container, PageIntro } from "@/components/site/blocks";
 import { CompetitorMap } from "@/components/site/CompetitorMap";
 import { INDIVIDUAL_SIGNUP_URL, SIGNUP_URL } from "@/lib/links";
-import { TIER_ACCENT, TRIAL_DAYS, TIERS } from "@/lib/pricing";
+import { FREE_FOR_NOW, TEACHER_CTA, TIER_ACCENT, TRIAL_DAYS, TIERS } from "@/lib/pricing";
 import { TOTAL_FORMULAS } from "@/lib/bank";
 
 export const metadata = { title: "Plans and pricing · Lemmory" };
@@ -11,7 +12,9 @@ export const metadata = { title: "Plans and pricing · Lemmory" };
 // What a visitor deciding what to buy needs: the plans and how Lemmory compares.
 const INTRO = {
   title: "Plans and pricing",
-  sub: `Pick the plan that matches how you teach. Every plan starts with a ${TRIAL_DAYS}-day free trial, and students in a paid class never pay. Payments aren't connected yet, so nothing is charged for now.`,
+  sub: FREE_FOR_NOW
+    ? "Lemmory is free for now, for classes, clubs and students on their own. These are the prices for later, and we'll tell you before we start charging."
+    : `Pick the plan that matches how you teach. Every plan starts with a ${TRIAL_DAYS}-day free trial, and students in a paid class never pay. Payments aren't connected yet, so nothing is charged for now.`,
 };
 
 // How Lemmory compares with the other ways contest students and clubs study. Keep claims about
@@ -25,7 +28,7 @@ const COMPARE = {
     { label: "Grades math in any equivalent form", cells: ["Yes", "Numbers only", "Multiple choice", "Partly", "No", "No"] },
     { label: "Ready to use on day one", cells: ["Yes", "Yes", "Yes", "Write your own", "Make your own", "Make your own"] },
     { label: "Shows what the class is forgetting", cells: ["Yes", "Reports", "No", "By standard", "Plus only", "No"] },
-    { label: "Price", cells: ["From $2 a month", "Free", "$99, closed to new buyers", "Free", "Free, or $36 a year", "Free, iPhone app paid"] },
+    { label: "Price", cells: [FREE_FOR_NOW ? "Free for now, from $2 a month later" : "From $2 a month", "Free", "$99, closed to new buyers", "Free", "Free, or $36 a year", "Free, iPhone app paid"] },
   ],
 };
 
@@ -41,7 +44,7 @@ const GLANCE = {
     { label: "Grades any equivalent form", cells: ["Yes", "Partly", "Mostly no"] },
     { label: "Ready on day one", cells: ["Yes", "Yes", "Make your own"] },
     { label: "Shows what the class forgets", cells: ["Yes", "Partly", "Partly"] },
-    { label: "Price", cells: ["From $2 a month", "Free to $99", "Free to $36 a year"] },
+    { label: "Price", cells: [FREE_FOR_NOW ? "Free for now" : "From $2 a month", "Free to $99", "Free to $36 a year"] },
   ],
 };
 
@@ -62,14 +65,15 @@ export default function Pricing() {
                 <h2 className="text-xl font-semibold">{t.who}</h2>
                 <p className="mt-1 text-ink/70 md:min-h-[3.1em]">{t.bestFor}</p>
                 <p className="mt-6">
-                  <span className="text-4xl font-extrabold">{t.price}</span> <span className="text-ink/70">{t.per}</span>
+                  <span className={cx("text-4xl font-extrabold", FREE_FOR_NOW && "text-ink/50 line-through")}>{t.price}</span> <span className="text-ink/70">{t.per}</span>
                 </p>
+                {FREE_FOR_NOW && <FreeTag className="mt-2 self-start" />}
                 <p className="mt-1 min-h-6 font-semibold">{t.note}</p>
                 <a
                   href={t.id === "student" ? INDIVIDUAL_SIGNUP_URL : SIGNUP_URL}
                   className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-ink px-4 font-semibold text-white hover:bg-ink/85"
                 >
-                  {t.id === "student" ? "Sign up as a student" : "Start a free trial"}
+                  {t.id === "student" ? "Sign up as a student" : TEACHER_CTA}
                 </a>
                 <Link href={`/plans#${t.id}`} className="mt-3 text-center text-sm font-semibold underline underline-offset-2 hover:text-ink/70">
                   Learn more
