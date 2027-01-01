@@ -31,8 +31,8 @@ export function TryIt() {
   };
 
   return (
-    <div className="rounded-lg border-2 border-ink bg-white shadow-[6px_6px_0_var(--color-ink)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink px-5 py-3">
+    <div className="rounded-xl border border-line-2 bg-white shadow-[0_1px_2px_rgba(17,17,16,.05),0_18px_40px_-12px_rgba(17,17,16,.18)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
         <Segmented
           value={mode}
           onChange={(m) => reset(m)}
@@ -47,10 +47,10 @@ export function TryIt() {
         {result !== null ? (
           <div className="flex min-h-[380px] flex-col items-center justify-center text-center">
             {result ? <CheckCircle2 size={44} className="mx-auto text-good" /> : <XCircle size={44} className="mx-auto text-bad" />}
-            <p className="mt-3 text-xl font-extrabold">{result ? "That's the whole card: recalled, then used." : "Not this time."}</p>
+            <p className="mt-3 text-xl font-bold tracking-[-0.02em]">{result ? "That's the whole card: recalled, then used." : "Not this time."}</p>
             <p className="mt-1 text-ink/55">{result ? "In the app, FSRS now picks the day it comes back." : "In the app, a missed card comes back until you get it, then sooner the next day."}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <Button href="/student">
+              <Button href="/demo/student">
                 Try the full student demo <ArrowRight size={16} />
               </Button>
               <Button variant="outline" onClick={() => reset("recall")}>

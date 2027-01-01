@@ -40,9 +40,9 @@ export const RESEARCH = [
 ];
 
 // The chart's colors: ink for everything, with the no-review curve dashed and faded.
-const CHART_INK = "#0f1121";
-const CHART_LINE = "#0f1121";
-const CHART_LABEL = "#0f1121";
+const CHART_INK = "#111110";
+const CHART_LINE = "#111110";
+const CHART_LABEL = "#111110";
 
 /** Illustration: FSRS forgetting curve with and without spaced reviews. */
 export function ForgettingCurve() {

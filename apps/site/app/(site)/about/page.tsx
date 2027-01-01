@@ -1,8 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ContactLink } from "@/components/site/Doc";
-import { Container, DemoCTA } from "@/components/site/blocks";
-import { ACCENT_CYCLE } from "@/lib/accents";
+import { Container, StartCTA } from "@/components/site/blocks";
 import { TOTAL_FORMULAS } from "@/lib/bank";
 
 export const metadata = { title: "About · Lemmory" };
@@ -22,19 +21,19 @@ const BELIEFS = [
 export default function About() {
   return (
     <div>
-      <section className="border-b-2 border-ink bg-lemon">
+      <section className="border-b border-line">
         <Container className="py-16 sm:py-20 lg:py-24">
-          <h1 className="max-w-4xl font-display text-[40px] leading-[1.08] tracking-[-0.02em] sm:text-[60px]">
+          <h1 className="max-w-4xl text-[38px] leading-[1.04] font-bold tracking-[-0.04em] text-balance sm:text-[56px]">
             <span className="block font-bold">Formulas learned in the fall</span>
-            <span className="block font-medium italic">were gone by contest day.</span>
+            <span className="block">were gone by contest day.</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-[19px] leading-relaxed">That problem is why Lemmory exists.</p>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/70">That problem is why Lemmory exists.</p>
         </Container>
       </section>
 
       <Container as="section" className="grid gap-12 py-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-20 lg:py-24">
         <div className="max-w-2xl text-lg leading-relaxed">
-          <h2 className="font-display text-[28px] leading-tight sm:text-[34px]">Made by a student who competes</h2>
+          <h2 className="text-[28px] leading-tight font-bold tracking-[-0.03em] sm:text-[34px]">Made by a student who competes</h2>
           <p className="mt-5">
             Lemmory is made by Ryan Cho, a student who competes in math contests. Classes teach a formula, then move on to the next topic, and nothing makes reviewing it part of
             the course. The students who remember are the ones with perfect study habits.
@@ -45,9 +44,9 @@ export default function About() {
           </p>
         </div>
         <dl className="self-start">
-          {FACTS.map((f, i) => (
-            <div key={f.label} className="flex items-baseline gap-4 border-t-4 py-4" style={{ borderColor: ACCENT_CYCLE[i] }}>
-              <dt className="w-24 shrink-0 font-display text-4xl tabular-nums">{f.value}</dt>
+          {FACTS.map((f) => (
+            <div key={f.label} className="flex items-baseline gap-4 border-t border-line py-4">
+              <dt className="w-24 shrink-0 text-4xl font-bold tracking-[-0.04em] tabular-nums">{f.value}</dt>
               <dd className="leading-snug">{f.label}</dd>
             </div>
           ))}
@@ -56,11 +55,11 @@ export default function About() {
 
       <section className="bg-ink text-white">
         <Container className="py-16 lg:py-24">
-          <h2 className="font-display text-[28px] leading-tight sm:text-[34px]">What we think matters</h2>
+          <h2 className="text-[28px] leading-tight font-bold tracking-[-0.03em] sm:text-[34px]">What we think matters</h2>
           <ol className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-3">
             {BELIEFS.map((b, i) => (
               <li key={b.title} className="border-t border-white/25 pt-5">
-                <span className="font-display text-xl text-lemon">{i + 1}</span>
+                <span className="tabular-nums grid size-6 place-items-center rounded-md bg-lemon text-sm font-semibold text-ink">{i + 1}</span>
                 <h3 className="mt-2 text-lg font-semibold">{b.title}</h3>
                 <p className="mt-1.5 leading-relaxed text-white/75">{b.body}</p>
               </li>
@@ -73,13 +72,13 @@ export default function About() {
       </section>
 
       <Container as="section" className="py-16 lg:py-20">
-        <h2 className="font-display text-[28px] leading-tight sm:text-[34px]">Say hello</h2>
+        <h2 className="text-[28px] leading-tight font-bold tracking-[-0.03em] sm:text-[34px]">Say hello</h2>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2">
           Questions, ideas or a mistake in a problem? Email <ContactLink />. Every message gets read.
         </p>
       </Container>
 
-      <DemoCTA />
+      <StartCTA />
     </div>
   );
 }

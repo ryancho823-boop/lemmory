@@ -50,8 +50,8 @@ Other commands:
 
 ## Logging in and signing up
 
-- **Log in.** The main site's only button is **Log in** (`/login`), which asks "teacher or student?" and opens that site's login page: "Teacher log in" (email) or "Student log in" (username). Each has a **New? Sign up** link.
-- **Sign up.** One page with a **Teacher | Student** switch at the top. Teacher (`apps/teacher` at `/signup`): name, email, password. Student (`apps/student` at `/join`): class code, first and last name, username, password. The switch links between the two sites.
+- **Log in.** **Log in** (`/login`) on the main site asks "teacher or student?" and opens that site's login page: "Teacher log in" (email) or "Student log in" (username). Each has a **New? Sign up** link.
+- **Sign up.** **Get started** (`/signup`) on the main site sends each visitor to the right form. The form is one page with a **Teacher | Student** switch at the top. Teacher (`apps/teacher` at `/signup`): name, email, password. Student (`apps/student` at `/join`): class code, first and last name, username, password. The switch links between the two sites.
 - **Students on their own.** `/join?own=1` (linked as "No class code? Sign up on your own", and from the pricing pages) skips the class code. They land on **Plan & classes** to get the individual plan; without a class or that plan only Plan & classes and Account open: no bank, no review.
 - **Wrong details.** A wrong password and an unknown username or email get the same message ("That username and password don't match an account."), so logging in can't be used to find out who has an account. Sign-up does say when a teacher email or student username is taken: it has to, and sign-ups are rate-limited.
 - Already-logged-in visitors skip the login page. Sessions last 30 days.
@@ -62,11 +62,12 @@ Locally the sites link to each other on localhost. Online they use the addresses
 
 | Route | What it is |
 | --- | --- |
-| `/` | The problem, how it works (with a live card to try), research |
+| `/` | What Lemmory is (with a live card to try), how it works, the formula bank, research, common questions |
+| `/signup` | Get started: teacher, student with a class code, or student on their own |
 | `/users` | Plans and pricing, and how Lemmory compares with AoPS Alcumus, Achievable AMC, Podsie, Anki and Quizlet (`/academies` redirects here) |
 | `/plans` | Plan details: a button per plan showing what it includes, what it costs and how to start (`/plans#club` opens one) |
 | `/login` | Teacher or student? |
-| `/demo`, `/student/*`, `/teacher/*` | The demo: a simulated class of 13 saved in the browser. **Skip to tomorrow** shows the scheduler working (up to 30 days ahead). |
+| `/demo`, `/demo/student/*`, `/demo/teacher/*` | The demo, in its own section (the old `/student` and `/teacher` addresses redirect here): a simulated class of 13 saved in the browser. **Skip to tomorrow** shows the scheduler working (up to 30 days ahead). |
 
 The demo only includes 22 of the formulas (`DEMO_IDS` in `apps/site/lib/demo.ts`). Before every `dev` and `build`, `scripts/build-demo-bank.ts` copies that slice out of `packages/core`, and the site imports only the copy, so the rest of the bank never reaches the browser. The other formulas show as locked names.
 

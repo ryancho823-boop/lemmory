@@ -8,7 +8,7 @@ export const metadata = { title: "Plan details · Lemmory" };
 export default function PlanDetails() {
   return (
     <div>
-      <section className="bg-lemon">
+      <section className="border-b border-line">
         <Container className="pb-14 pt-14 sm:pt-20">
           <Link href="/pricing" className="text-sm font-semibold underline underline-offset-2">
             Back to plans and pricing

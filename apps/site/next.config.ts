@@ -10,8 +10,9 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: "/academies", destination: "/pricing", permanent: true },
     { source: "/users", destination: "/pricing", permanent: true },
-    // The demo opens straight on the student side (it has a Student | Teacher switch).
-    { source: "/demo", destination: "/student", permanent: false },
+    // The demo lives under /demo. It used to sit at /student and /teacher.
+    { source: "/student/:path*", destination: "/demo/student/:path*", permanent: false },
+    { source: "/teacher/:path*", destination: "/demo/teacher/:path*", permanent: false },
   ],
   partialPrefetching: true,
   turbopack: {

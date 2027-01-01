@@ -52,7 +52,7 @@ export function BarList({
   );
 }
 
-const STATUS_STYLE: Record<DayStatus, { bg: string; label: string }> = {
+export const STATUS_STYLE: Record<DayStatus, { bg: string; label: string }> = {
   done: { bg: "var(--color-good)", label: "All done" },
   few: { bg: "#fbe9a9", label: "1–5 cards left" },
   some: { bg: "var(--color-warn)", label: "6–14 left" },

@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from "@/lib/links";
 export function DocPage({ title, updated, children }: { title: string; updated?: string; children: React.ReactNode }) {
   return (
     <div>
-      <section className="bg-lemon print:hidden">
+      <section className="border-b border-line print:hidden">
         <Container className="pb-14 pt-14 sm:pt-20">
           <PageIntro title={title} sub={updated && `Last updated ${updated}`} />
         </Container>

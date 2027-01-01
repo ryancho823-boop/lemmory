@@ -3,6 +3,8 @@ import { ArrowRight, CheckCircle2, Users } from "lucide-react";
 import { FORMULA_BY_ID, TOPIC_COLOR } from "@lemmory/core/formulas";
 import { streak, weakest } from "@lemmory/core/analytics";
 import { isNew } from "@lemmory/core/srs";
+import { classCharts } from "@lemmory/core/class-charts";
+import { MyCharts } from "@lemmory/ui/MyCharts";
 import { InfoTip } from "@lemmory/ui/InfoTip";
 import { Leaderboard } from "@lemmory/ui/Leaderboard";
 import { Button, Meter, Panel, PanelHeader, tries } from "@lemmory/ui/ui";
@@ -37,6 +39,8 @@ export default async function StudentHome() {
 
       {/* Nothing to review until there's a deck: the starter deck picker above comes first. */}
       {!(emptyDeck && !v.klass) && <Today v={v} s={s} fresh={fresh} weak={weak} />}
+
+      {me.log.length > 0 && <MyCharts data={classCharts([me], Object.keys(me.cards), v.today, FORMULA_BY_ID)} formulaHref="/bank/" />}
     </div>
   );
 }

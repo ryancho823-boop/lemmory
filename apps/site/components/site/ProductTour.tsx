@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import { cx } from "@lemmory/ui/ui";
-import { ACCENT } from "@/lib/accents";
 
 // Screenshots of the demo (public/shots): taken at 1280 wide, 2x, with the sidebar cropped off.
 // All four are the same size, so the frame never jumps between tabs.
@@ -11,7 +10,6 @@ const SHOT = { w: 1984, h: 1150 };
 const VIEWS = [
   {
     id: "home",
-    color: ACCENT.blue,
     tab: "Student home",
     title: "One button a day",
     body: "Students see how many cards are due, the formulas they keep missing, and where they stand on the class leaderboard.",
@@ -20,7 +18,6 @@ const VIEWS = [
   },
   {
     id: "assign",
-    color: ACCENT.rose,
     tab: "Assigning",
     title: "Assign this week's formulas",
     body: "Teachers pick formulas from the bank as the course covers them. Each one goes into every student's deck with one click.",
@@ -29,7 +26,6 @@ const VIEWS = [
   },
   {
     id: "class",
-    color: ACCENT.green,
     tab: "Class overview",
     title: "See what the class is forgetting",
     body: "The formulas the class gets wrong most, who finished today's review, and who's falling behind, so you know what to reteach before the contest.",
@@ -38,7 +34,6 @@ const VIEWS = [
   },
   {
     id: "stats",
-    color: ACCENT.purple,
     tab: "Student stats",
     title: "Progress students can see",
     body: "A streak, a calendar of finished days, and the formulas that need more work.",
@@ -60,16 +55,15 @@ export function ProductTour() {
             aria-selected={i === active}
             aria-controls="tour-panel"
             onClick={() => setActive(i)}
-            className={cx("shrink-0 border-b-2 py-3 text-left transition-colors lg:border-b-0 lg:border-t lg:py-4", i === active ? "lg:border-t-2" : "border-transparent lg:border-line")}
-            style={i === active ? { borderColor: x.color } : undefined}
+            className={cx("shrink-0 border-b-2 py-3 text-left transition-colors lg:border-b-0 lg:border-t-2 lg:py-4", i === active ? "border-ink" : "border-transparent lg:border-line")}
           >
-            <span className={cx("block font-semibold", i !== active && "text-ink/60 hover:text-ink")}>{x.tab}</span>
-            {i === active && <span className="mt-1 hidden leading-relaxed text-ink/80 lg:block">{x.body}</span>}
+            <span className={cx("block font-medium", i !== active && "text-ink/55 hover:text-ink")}>{x.tab}</span>
+            {i === active && <span className="mt-1 hidden leading-relaxed text-ink/65 lg:block">{x.body}</span>}
           </button>
         ))}
       </div>
       <figure id="tour-panel" role="tabpanel">
-        <div className="overflow-hidden rounded-lg border border-ink/20 bg-white">
+        <div className="overflow-hidden rounded-xl border border-line-2 bg-white">
           {/* Every screenshot stays mounted so switching tabs is instant; only the active one shows. */}
           <div className="relative">
             {VIEWS.map((x, i) => (

@@ -1,36 +1,68 @@
 @import "tailwindcss";
 @import "../../../packages/ui/src/theme.css";
 
-/* The main site's headings use its own serif (the apps keep theirs). */
+/* The main site: paper and ink with one lemon accent, borrowed from Road to College's look.
+   One sans (Geist) carries headings and text; the only serif left on the page is the math itself.
+   The student and teacher apps keep their own theme. */
 @theme {
-  --font-display: var(--font-site-serif), Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-weight-extrabold: 700;
+  --color-ink: #111110;
+  --color-canvas: #f7f7f5;
+  --color-line: #e7e7e4;
+  --color-line-2: #d6d6d2;
+  --color-mute: #6b6b66;
+  --color-paper: #f1f1ef;
+}
+
+/* Headings in Geist: tight tracking, no serif softening. Tabular figures so counts and days line up. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-extrabold {
+    font-variation-settings: normal;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* The demo shows the real student and teacher screens, so it keeps the apps' own text face. */
+.product {
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* The review route: one formula's stops, drawn on a line like a transit map. The lemon leg grows
+   from the class to contest day once, when the page loads. */
+.route-leg {
+  transform-origin: left center;
+  animation: route-draw 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both;
+}
+.route-stop {
+  animation: stop-in 0.3s ease-out both;
+  animation-delay: calc(0.2s + var(--at) * 1.4s);
+}
+@keyframes route-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes stop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
 }
 
 /* Shared components live outside this app, so tell Tailwind to scan them too. */
 @source "../../../packages/ui/src";
 
-/* Scroll reveal (see components/site/ScrollReveal.tsx). Hidden only once JS is running. */
-[data-reveal] {
-  transition:
-    opacity 0.25s ease-out,
-    transform 0.25s ease-out;
-  transition-delay: var(--d, 0ms);
-}
-.reveal-on [data-reveal]:not(.is-revealed) {
-  opacity: 0;
-  transform: translateY(10px);
-}
-.reveal-on [data-reveal="scale"]:not(.is-revealed) {
-  transform: translateY(20px) scale(0.97);
-}
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal],
-  .rise {
-    transition: none;
+  .rise,
+  .route-leg,
+  .route-stop {
     animation: none;
-  }
-  .reveal-on [data-reveal]:not(.is-revealed) {
-    opacity: 1;
-    transform: none;
   }
 }
