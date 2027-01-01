@@ -49,7 +49,7 @@ function TipRow({ color, value, label }: { color?: string; value: string; label:
   );
 }
 
-function Legend({ items }: { items: { label: string; color: string; shape?: "line" | "dot" | "band" | "tick" }[] }) {
+export function Legend({ items }: { items: { label: string; color: string; shape?: "line" | "dot" | "band" | "tick" }[] }) {
   const cls = { line: "h-0.5 w-4", dot: "size-2.5 rounded-full", band: "size-3 rounded-[3px]", tick: "h-3.5 w-[3px]" };
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70">
@@ -105,12 +105,26 @@ function Line({ values, color, width = 2 }: { values: (number | null)[]; color: 
   return <path d={path(values)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />;
 }
 
+export function RangePicker({ range, onChange }: { range: Range; onChange: (r: Range) => void }) {
+  return <Segmented value={String(range)} onChange={(v) => onChange(Number(v) as Range)} options={RANGES.map((r) => ({ value: String(r), label: r === 7 ? "7 days" : `${r / 7} weeks` }))} />;
+}
+
+/** "Up 4 points from the 14 days before", or null without enough reviews in both stretches. */
+export function changeText(now: Tally, before: Tally | null, range: Range) {
+  if (!before || before[1] < 20 || !now[1]) return null;
+  const by = Math.round(rate(now)! * 100) - Math.round(rate(before)! * 100);
+  if (by === 0) return `Same as the ${range} days before`;
+  return `${by > 0 ? "Up" : "Down"} ${Math.abs(by)} ${Math.abs(by) === 1 ? "point" : "points"} from the ${range} days before`;
+}
+
 // ── charts ──
 
 type Props = { data: Data; range: Range; picked: ChartStudent | null; pick: (id: string) => void };
+/** `solo`: a student's own page, which shows their numbers and nothing about the class. */
+type TimeProps = Omit<Props, "pick"> & { solo?: boolean };
 
 /** First-try rate over time: the class line over the spread of its students. */
-function Trend({ data, range, picked }: Props) {
+export function Trend({ data, range, picked, solo }: TimeProps) {
   const [hover, setHover] = useState<number | null>(null);
   const days = data.days.slice(-range);
   const n = days.length;
@@ -132,18 +146,20 @@ function Trend({ data, range, picked }: Props) {
     <Panel>
       <PanelHeader
         title="Accuracy over time"
-        info={`Right on the first try. Each point counts the ${TREND_DAYS} days up to it, because one day is too few cards to judge by. The shaded area runs from the lowest student to the highest.`}
+        info={`Right on the first try. Each point counts the ${TREND_DAYS} days up to it, because one day is too few cards to judge by.${solo ? "" : " The shaded area runs from the lowest student to the highest."}`}
       />
       <div className="px-5 pb-4 pt-4">
-        <Legend
-          items={[
-            { label: "Class average", color: CLASS, shape: "line" },
-            ...(picked ? [{ label: picked.name, color: STUDENT, shape: "line" as const }] : []),
-            { label: "Lowest to highest student", color: "rgb(57 135 229 / 0.18)" },
-          ]}
-        />
+        {!solo && (
+          <Legend
+            items={[
+              { label: "Class average", color: CLASS, shape: "line" },
+              ...(picked ? [{ label: picked.name, color: STUDENT, shape: "line" as const }] : []),
+              { label: "Lowest to highest student", color: "rgb(57 135 229 / 0.18)" },
+            ]}
+          />
+        )}
         {!days.some((d) => d.trend !== null) ? (
-          <Empty>Shows up once students start reviewing.</Empty>
+          <Empty>{solo ? "Nothing reviewed in this range." : "Shows up once students start reviewing."}</Empty>
         ) : (
           <div className="ml-9 mt-5">
             <div
@@ -167,15 +183,15 @@ function Trend({ data, range, picked }: Props) {
             >
               <PercentGrid />
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
-                <path d={area} fill={STUDENT} fillOpacity={0.14} />
-                <Line values={days.map((d) => d.trend)} color={CLASS} />
+                {!solo && <path d={area} fill={STUDENT} fillOpacity={0.14} />}
+                {!solo && <Line values={days.map((d) => d.trend)} color={CLASS} />}
                 {own && <Line values={own} color={STUDENT} width={2.5} />}
               </svg>
               {h !== null && (
                 <>
                   <div className="absolute inset-y-0 w-px bg-ink/30" style={{ left: `${at(h)}%` }} />
                   {[
-                    [days[h].trend, CLASS] as const,
+                    [solo ? null : days[h].trend, CLASS] as const,
                     [own?.[h] ?? null, STUDENT] as const,
                   ].map(
                     ([v, c]) =>
@@ -187,9 +203,9 @@ function Trend({ data, range, picked }: Props) {
                     <p className="mb-1 text-ink/65">
                       {TREND_DAYS} days to {short(days[h].day)}
                     </p>
-                    <TipRow color={CLASS} value={pct(days[h].trend)} label="Class average" />
-                    {picked && <TipRow color={STUDENT} value={own?.[h] == null ? "Too few" : pct(own[h])} label={picked.name} />}
-                    {spread[h] && (
+                    {!solo && <TipRow color={CLASS} value={pct(days[h].trend)} label="Class average" />}
+                    {picked && <TipRow color={STUDENT} value={own?.[h] == null ? "Too few" : pct(own[h])} label={solo ? "right on first try" : picked.name} />}
+                    {!solo && spread[h] && (
                       <>
                         <TipRow value={pct(spread[h]!.hi.t)} label={`Highest, ${spread[h]!.hi.name}`} />
                         <TipRow value={pct(spread[h]!.lo.t)} label={`Lowest, ${spread[h]!.lo.name}`} />
@@ -480,7 +496,7 @@ function Distribution({ data, range, picked }: Props) {
 }
 
 /** Cards reviewed each day: the average student, and the picked one beside it. */
-function DailyCards({ data, range, picked }: Props) {
+export function DailyCards({ data, range, picked, solo }: TimeProps) {
   const [hover, setHover] = useState<number | null>(null);
   const index = picked ? data.students.findIndex((s) => s.id === picked.id) : -1;
   const days = data.days.slice(-range).map((d) => ({ day: d.day, avg: mean(d.cards), own: index >= 0 ? d.cards[index] : null }));
@@ -488,11 +504,11 @@ function DailyCards({ data, range, picked }: Props) {
   const at = (i: number) => ((i + 0.5) / days.length) * 100;
   return (
     <Panel>
-      <PanelHeader title="Cards reviewed each day" info="The class average is cards per student, counting students who did none. Some days are lighter because fewer cards come due." />
+      <PanelHeader title="Cards reviewed each day" info={`${solo ? "" : "The class average is cards per student, counting students who did none. "}Some days are lighter because fewer cards come due.`} />
       <div className="px-5 pb-4 pt-4">
-        <Legend items={[{ label: "Class average", color: CLASS }, ...(picked ? [{ label: picked.name, color: STUDENT }] : [])]} />
+        {!solo && <Legend items={[{ label: "Class average", color: CLASS }, ...(picked ? [{ label: picked.name, color: STUDENT }] : [])]} />}
         <div className="ml-6 mt-5">
-          <div className="relative h-40">
+          <div className={cx("relative", solo ? "h-56" : "h-40")}>
             {[0, 0.5, 1].map((t) => (
               <div key={t} className="absolute inset-x-0 h-px bg-ink/10" style={{ bottom: `${t * 100}%` }}>
                 <span className="absolute right-full -translate-y-1/2 pr-2 text-[11px] tabular-nums text-ink/60">{top * t}</span>
@@ -501,7 +517,7 @@ function DailyCards({ data, range, picked }: Props) {
             <div className="absolute inset-0 flex" onPointerLeave={() => setHover(null)}>
               {days.map((d, i) => (
                 <div key={d.day} className={cx("flex h-full min-w-0 flex-1 items-end justify-center gap-[2px] px-[1px]", hover === i && "bg-ink/5")} onPointerEnter={() => setHover(i)} onPointerDown={() => setHover(i)}>
-                  <span className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: `${(d.avg / top) * 100}%`, background: CLASS }} />
+                  {!solo && <span className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: `${(d.avg / top) * 100}%`, background: CLASS }} />}
                   {d.own !== null && <span className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: `${(d.own / top) * 100}%`, background: STUDENT }} />}
                 </div>
               ))}
@@ -509,8 +525,8 @@ function DailyCards({ data, range, picked }: Props) {
             {hover !== null && days[hover] && (
               <Tip x={at(hover)}>
                 <p className="mb-1 text-ink/65">{short(days[hover].day)}</p>
-                <TipRow color={CLASS} value={one(days[hover].avg)} label="Class average" />
-                {picked && <TipRow color={STUDENT} value={String(days[hover].own)} label={picked.name} />}
+                {!solo && <TipRow color={CLASS} value={one(days[hover].avg)} label="Class average" />}
+                {picked && <TipRow color={STUDENT} value={String(days[hover].own)} label={solo ? "cards" : picked.name} />}
               </Tip>
             )}
           </div>
@@ -521,7 +537,7 @@ function DailyCards({ data, range, picked }: Props) {
   );
 }
 
-const STAGES = [
+export const STAGES = [
   { key: "mastered", label: "Mastered", color: "var(--color-seq-700)" },
   { key: "apply", label: "Application", color: "var(--color-seq-400)" },
   { key: "recall", label: "Recall", color: "var(--color-seq-250)" },
@@ -808,8 +824,6 @@ export function ClassCharts({ data, studentHref, formulaHref }: { data: Data; /*
   const klass = data.klass[range];
   const own = picked?.ranges[range];
   const n = data.students.length || 1;
-  const before = data.before[range];
-  const change = before && before[1] >= 20 && klass.all[1] ? Math.round(rate(klass.all)! * 100) - Math.round(rate(before)! * 100) : null;
   const deckSize = (s: ChartStudent) => Object.values(s.deck).reduce((a, b) => a + b, 0);
   const mastered = mean(data.students.map((s) => s.deck.mastered));
   const sub = (text: string) => <span className="mt-0.5 block text-sm font-normal text-ink/70">{text}</span>;
@@ -844,7 +858,7 @@ export function ClassCharts({ data, studentHref, formulaHref }: { data: Data; /*
           )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Segmented value={String(range)} onChange={(v) => setRange(Number(v) as Range)} options={RANGES.map((r) => ({ value: String(r), label: r === 7 ? "7 days" : `${r / 7} weeks` }))} />
+          <RangePicker range={range} onChange={setRange} />
           <label className="text-sm">
             <span className="sr-only">Student</span>
             <select value={picked?.id ?? ""} onChange={(e) => setId(e.target.value)} className="h-9 max-w-52 border border-ink/25 bg-white px-2 font-semibold">
@@ -865,7 +879,7 @@ export function ClassCharts({ data, studentHref, formulaHref }: { data: Data; /*
             "Right on first try",
             pct(own && rate(own.all)),
             pct(rate(klass.all)),
-            change === null ? "Class average" : change === 0 ? `Same as the ${range} days before` : `${change > 0 ? "Up" : "Down"} ${Math.abs(change)} ${Math.abs(change) === 1 ? "point" : "points"} from the ${range} days before`,
+changeText(klass.all, data.before[range], range) ?? "Class average",
             "The class average counts every review the class did in this range.",
           ),
           stat("Days finished", pct(own && rate(own.days)), pct(rate(klass.days)), "Class average", "Days with every card finished, not counting today."),

@@ -7,6 +7,8 @@ import { useStore } from "@/lib/store";
 import { CONTEST, contestLabel, YOU } from "@/lib/sim";
 import { streak, weakest } from "@lemmory/core/analytics";
 import { isNew } from "@lemmory/core/srs";
+import { classCharts } from "@lemmory/core/class-charts";
+import { MyCharts } from "@lemmory/ui/MyCharts";
 import { InfoTip } from "@lemmory/ui/InfoTip";
 import { Leaderboard } from "@/components/Leaderboard";
 import { Button, Meter, Panel, PanelHeader, Skeleton, tries } from "@lemmory/ui/ui";
@@ -92,6 +94,8 @@ export default function StudentHome() {
         </Panel>
         <Leaderboard compact />
       </div>
+
+      {you.log.length > 0 && <MyCharts data={classCharts([you], Object.keys(you.cards), today, FORMULA_BY_ID)} formulaHref="/demo/student/bank/" />}
     </div>
   );
 }
